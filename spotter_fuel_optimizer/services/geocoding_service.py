@@ -100,3 +100,17 @@ def geocode_station_address(
         latitude=latitude,
         longitude=longitude,
     )
+
+
+def geocode_location(location: str) -> Coordinates:
+    """Resolve a US city or address into coordinates."""
+    location = location.strip()
+
+    if not location:
+        raise GeocodingError("Location is empty.")
+
+    return geocode_station_address(
+        address=location,
+        city="",
+        state="",
+    )
