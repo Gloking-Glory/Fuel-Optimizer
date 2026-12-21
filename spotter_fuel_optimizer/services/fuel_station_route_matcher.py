@@ -2,14 +2,14 @@ from dataclasses import dataclass
 
 from pyproj import Transformer
 from shapely.geometry import LineString, Point
+from shapely.strtree import STRtree
 
 from django.conf import settings
 
 from spotter_fuel_optimizer.services.fuel_station_loader import FuelStation
-from spotter_fuel_optimizer.services.geocoding_service import (
-    Coordinates,
-    GeocodingError,
-    geocode_station_address,
+from spotter_fuel_optimizer.services.geocoding_service import Coordinates
+from spotter_fuel_optimizer.services.geocoded_station_loader import (
+    GeocodedFuelStation,
 )
 from spotter_fuel_optimizer.services.route_service import Route
 
@@ -28,7 +28,7 @@ class RouteStationMatch:
 @dataclass(frozen=True, slots=True)
 class RouteStationMatchResult:
     matches: tuple[RouteStationMatch, ...]
-    unresolved_station_ids: tuple[str, ...]
+    unresolved_station_ids: tuple[str, ...] = ()
 
 
 def _build_route_transformer(
@@ -57,56 +57,64 @@ def _build_route_transformer(
 
 
 def match_stations_to_route(
-    stations: list[FuelStation],
+    stations: list[GeocodedFuelStation],
     route: Route,
 ) -> RouteStationMatchResult:
     if len(route.geometry) < 2:
-        raise ValueError("Route geometry must contain at least two points.")
+        raise ValueError(
+            "Route geometry must contain at least two points."
+        )
 
-    route_transformer = _build_route_transformer(route.geometry)
+    transformer = _build_route_transformer(route.geometry)
 
-    projected_route_coordinates = [
-        route_transformer.transform(longitude, latitude)
+    projected_route = [
+        transformer.transform(longitude, latitude)
         for longitude, latitude in route.geometry
     ]
 
-    route_line = LineString(projected_route_coordinates)
+    route_line = LineString(projected_route)
 
     if route_line.is_empty or route_line.length <= 0:
         raise ValueError("Route geometry is invalid.")
 
-    tolerance_miles = settings.FUEL_STATION_ROUTE_TOLERANCE_MILES
-    tolerance_meters = tolerance_miles * METERS_PER_MILE
+    tolerance_meters = (
+        settings.FUEL_STATION_ROUTE_TOLERANCE_MILES
+        * METERS_PER_MILE
+    )
 
-    matches = []
-    unresolved_station_ids = []
-
-    for station in stations:
-        try:
-            coordinates = geocode_station_address(
-                station.address,
-                station.city,
-                station.state,
-            )
-        except GeocodingError:
-            unresolved_station_ids.append(station.station_id)
-            continue
-
-        projected_station = Point(
-            route_transformer.transform(
-                coordinates.longitude,
-                coordinates.latitude,
+    projected_points = [
+        Point(
+            transformer.transform(
+                station.coordinates.longitude,
+                station.coordinates.latitude,
             )
         )
+        for station in stations
+    ]
 
-        distance_meters = route_line.distance(projected_station)
+    # Build a spatial index over the projected station points.
+    # Query the route's tolerance buffer to avoid checking every
+    # station against every route segment.
+    tree = STRtree(projected_points)
+
+    candidate_indices = tree.query(
+        route_line.buffer(tolerance_meters)
+    )
+
+    matches = []
+
+    for index in candidate_indices:
+        index = int(index)
+
+        station = stations[index]
+        point = projected_points[index]
+
+        distance_meters = route_line.distance(point)
 
         if distance_meters > tolerance_meters:
             continue
 
-        projected_position_meters = route_line.project(
-            projected_station
-        )
+        projected_position_meters = route_line.project(point)
 
         route_position_miles = (
             projected_position_meters / route_line.length
@@ -114,8 +122,8 @@ def match_stations_to_route(
 
         matches.append(
             RouteStationMatch(
-                station=station,
-                coordinates=coordinates,
+                station=station.station,
+                coordinates=station.coordinates,
                 distance_to_route_miles=(
                     distance_meters / METERS_PER_MILE
                 ),
@@ -128,6 +136,5 @@ def match_stations_to_route(
     )
 
     return RouteStationMatchResult(
-        matches=tuple(matches),
-        unresolved_station_ids=tuple(unresolved_station_ids),
+        matches=tuple(matches)
     )

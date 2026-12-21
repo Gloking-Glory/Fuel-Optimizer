@@ -1,19 +1,17 @@
 from decimal import Decimal
-from unittest.mock import patch
 
 import pytest
 from django.test import override_settings
 
 from spotter_fuel_optimizer.services.fuel_station_loader import FuelStation
-from spotter_fuel_optimizer.services.geocoding_service import (
-    Coordinates,
-    GeocodingError,
-)
-from spotter_fuel_optimizer.services.route_service import Route
 from spotter_fuel_optimizer.services.fuel_station_route_matcher import (
-    RouteStationMatchResult,
     match_stations_to_route,
 )
+from spotter_fuel_optimizer.services.geocoded_station_loader import (
+    GeocodedFuelStation,
+)
+from spotter_fuel_optimizer.services.geocoding_service import Coordinates
+from spotter_fuel_optimizer.services.route_service import Route
 
 
 @pytest.fixture
@@ -62,29 +60,35 @@ def stations():
     ]
 
 
-@override_settings(
-    FUEL_STATION_ROUTE_TOLERANCE_MILES=5,
-)
-def test_matches_stations_within_route_tolerance(
-    stations,
-    route,
-):
+@pytest.fixture
+def geocoded_stations(stations):
     coordinates = {
         "1": Coordinates(30.25, -97.74),
         "2": Coordinates(30.25, -97.70),
         "3": Coordinates(30.25, -97.65),
     }
 
-    with patch(
-        "spotter_fuel_optimizer.services.fuel_station_route_matcher"
-        ".geocode_station_address",
-        side_effect=lambda address, city, state: coordinates[
-            {"Address A": "1", "Address B": "2", "Address C": "3"}[address]
-        ],
-    ):
-        result = match_stations_to_route(stations, route)
+    return [
+        GeocodedFuelStation(
+            station=station,
+            coordinates=coordinates[station.station_id],
+        )
+        for station in stations
+    ]
 
-    assert isinstance(result, RouteStationMatchResult)
+
+@override_settings(
+    FUEL_STATION_ROUTE_TOLERANCE_MILES=5,
+)
+def test_matches_stations_within_route_tolerance(
+    geocoded_stations,
+    route,
+):
+    result = match_stations_to_route(
+        geocoded_stations,
+        route,
+    )
+
     assert len(result.matches) == 3
     assert result.unresolved_station_ids == ()
 
@@ -102,16 +106,25 @@ def test_excludes_station_outside_route_tolerance(
         "3": Coordinates(30.35, -97.65),
     }
 
-    with patch(
-        "spotter_fuel_optimizer.services.fuel_station_route_matcher"
-        ".geocode_station_address",
-        side_effect=lambda address, city, state: coordinates[
-            {"Address A": "1", "Address B": "2", "Address C": "3"}[address]
-        ],
-    ):
-        result = match_stations_to_route(stations, route)
+    geocoded_stations = [
+        GeocodedFuelStation(
+            station=station,
+            coordinates=coordinates[station.station_id],
+        )
+        for station in stations
+    ]
 
-    assert len(result.matches) == 2
+    result = match_stations_to_route(
+        geocoded_stations,
+        route,
+    )
+
+    matched_ids = {
+        match.station.station_id
+        for match in result.matches
+    }
+
+    assert matched_ids == {"1", "2"}
 
 
 @override_settings(
@@ -127,14 +140,18 @@ def test_matches_are_sorted_by_route_position(
         "3": Coordinates(30.25, -97.74),
     }
 
-    with patch(
-        "spotter_fuel_optimizer.services.fuel_station_route_matcher"
-        ".geocode_station_address",
-        side_effect=lambda address, city, state: coordinates[
-            {"Address A": "1", "Address B": "2", "Address C": "3"}[address]
-        ],
-    ):
-        result = match_stations_to_route(stations, route)
+    geocoded_stations = [
+        GeocodedFuelStation(
+            station=station,
+            coordinates=coordinates[station.station_id],
+        )
+        for station in stations
+    ]
+
+    result = match_stations_to_route(
+        geocoded_stations,
+        route,
+    )
 
     assert [
         match.station.station_id
@@ -142,31 +159,9 @@ def test_matches_are_sorted_by_route_position(
     ] == ["3", "2", "1"]
 
 
-@override_settings(
-    FUEL_STATION_ROUTE_TOLERANCE_MILES=5,
-)
-def test_unresolvable_station_is_reported(
-    stations,
-    route,
+def test_invalid_route_geometry_raises_error(
+    geocoded_stations,
 ):
-    def geocode(address, city, state):
-        if address == "Address B":
-            raise GeocodingError("Could not resolve address.")
-
-        return Coordinates(30.25, -97.74)
-
-    with patch(
-        "spotter_fuel_optimizer.services.fuel_station_route_matcher"
-        ".geocode_station_address",
-        side_effect=geocode,
-    ):
-        result = match_stations_to_route(stations, route)
-
-    assert len(result.matches) == 2
-    assert result.unresolved_station_ids == ("2",)
-
-
-def test_invalid_route_geometry_raises_error(stations):
     route = Route(
         distance_miles=10,
         duration_seconds=100,
@@ -177,4 +172,7 @@ def test_invalid_route_geometry_raises_error(stations):
         ValueError,
         match="at least two points",
     ):
-        match_stations_to_route(stations, route)
+        match_stations_to_route(
+            geocoded_stations,
+            route,
+        )

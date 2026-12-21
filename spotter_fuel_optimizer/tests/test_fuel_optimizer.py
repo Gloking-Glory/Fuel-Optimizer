@@ -187,7 +187,8 @@ def test_buys_only_enough_fuel_to_reach_destination(
     )
 
     assert result.total_fuel_cost == Decimal("105.000")
-    assert result.ending_fuel_gallons == Decimal("0.0")
+    assert result.ending_fuel_gallons == Decimal("0") 
+    Decimal("0.0")
     assert len(result.stops) == 1
     assert result.stops[0].gallons_to_purchase == Decimal("35")
 
@@ -209,3 +210,48 @@ def test_optimizer_does_not_buy_fuel_at_expensive_station(
         stop.station.station.station_id != "A"
         for stop in result.stops
     )
+
+
+@pytest.mark.parametrize(
+    "route_distance",
+    [float("nan"), float("inf"), float("-inf"), -1],
+)
+def test_rejects_invalid_route_distance(route_distance):
+    with pytest.raises(
+        FuelOptimizationError,
+        match="finite and non-negative",
+    ):
+        optimize_fuel_stops(route_distance, ())
+
+
+@override_settings(
+    FUEL_TANK_CAPACITY_GALLONS=50,
+    FUEL_EFFICIENCY_MPG=10,
+    FUEL_INITIAL_GALLONS=25,
+)
+def test_optimizer_uses_initial_fuel_before_purchasing(
+    matched_stations,
+):
+    result = optimize_fuel_stops(
+        route_distance_miles=600,
+        stations=matched_stations,
+    )
+
+    assert result.stops
+    assert result.stops[0].gallons_to_purchase > 0
+    assert result.stops[0].fuel_after_purchase_gallons <= Decimal("50")
+
+
+@override_settings(
+    FUEL_TANK_CAPACITY_GALLONS=50,
+    FUEL_EFFICIENCY_MPG=10,
+    FUEL_INITIAL_GALLONS=25,
+)
+def test_optimizer_does_not_buy_fuel_when_destination_is_reachable():
+    result = optimize_fuel_stops(
+        route_distance_miles=200,
+        stations=(),
+    )
+
+    assert result.total_fuel_cost == Decimal("0")
+    assert result.ending_fuel_gallons == Decimal("5")

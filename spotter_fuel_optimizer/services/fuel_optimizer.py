@@ -1,3 +1,4 @@
+import math
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -9,7 +10,7 @@ from spotter_fuel_optimizer.services.fuel_station_route_matcher import (
 
 
 class FuelOptimizationError(Exception):
-    """Raised when a safe fuel plan cannot be found."""
+    """Raised when a feasible fuel plan cannot be found."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,15 +34,14 @@ def optimize_fuel_stops(
     route_distance_miles: float,
     stations: tuple[RouteStationMatch, ...],
 ) -> FuelOptimizationResult:
-    tank_capacity = Decimal(
-        str(settings.FUEL_TANK_CAPACITY_GALLONS)
-    )
-    fuel_efficiency = Decimal(
-        str(settings.FUEL_EFFICIENCY_MPG)
-    )
-    starting_fuel = Decimal(
-        str(settings.FUEL_INITIAL_GALLONS)
-    )
+    tank_capacity = Decimal(str(settings.FUEL_TANK_CAPACITY_GALLONS))
+    fuel_efficiency = Decimal(str(settings.FUEL_EFFICIENCY_MPG))
+    starting_fuel = Decimal(str(settings.FUEL_INITIAL_GALLONS))
+
+    if not math.isfinite(route_distance_miles) or route_distance_miles < 0:
+        raise FuelOptimizationError(
+            "Route distance must be finite and non-negative."
+        )
 
     if tank_capacity <= 0 or fuel_efficiency <= 0:
         raise FuelOptimizationError(
@@ -53,11 +53,6 @@ def optimize_fuel_stops(
             "Initial fuel must be between zero and tank capacity."
         )
 
-    if route_distance_miles < 0:
-        raise FuelOptimizationError(
-            "Route distance cannot be negative."
-        )
-
     ordered_stations = sorted(
         (
             station
@@ -67,113 +62,95 @@ def optimize_fuel_stops(
         key=lambda station: station.route_position_miles,
     )
 
-    stops = []
+    for station in ordered_stations:
+        if (
+            not math.isfinite(station.route_position_miles)
+            or station.route_position_miles < 0
+            or station.station.price_per_gallon <= 0
+        ):
+            raise FuelOptimizationError(
+                "Station positions and prices must be valid."
+            )
+
+    max_range = float(tank_capacity * fuel_efficiency)
+
+    stops: list[FuelStop] = []
     total_cost = Decimal("0")
     current_position = 0.0
     current_fuel = starting_fuel
 
-    max_range_miles = float(
-        tank_capacity * fuel_efficiency
-    )
-
     while True:
-        remaining_distance = (
-            route_distance_miles - current_position
-        )
+        remaining_distance = route_distance_miles - current_position
 
-        current_range = float(
-            current_fuel * fuel_efficiency
-        )
-
-        if remaining_distance <= current_range:
-            current_fuel -= (
-                Decimal(str(remaining_distance))
-                / fuel_efficiency
-            )
+        if remaining_distance <= float(current_fuel * fuel_efficiency):
+            current_fuel -= Decimal(str(remaining_distance)) / fuel_efficiency
             break
 
-        reachable_stations = [
+        reachable = [
             station
             for station in ordered_stations
             if station.route_position_miles > current_position
-            and station.route_position_miles - current_position
-            <= current_range
+            and station.route_position_miles - current_position <= max_range
         ]
 
-        if not reachable_stations:
+        if not reachable:
             raise FuelOptimizationError(
                 "No fuel station is reachable before running out of fuel."
             )
 
-        next_station = min(
-            reachable_stations,
-            key=lambda station: (
-                station.station.price_per_gallon,
-                station.route_position_miles,
+        # Select the first station we can reach with current fuel.
+        next_station = next(
+            (
+                station
+                for station in reachable
+                if station.route_position_miles - current_position
+                <= float(current_fuel * fuel_efficiency)
             ),
+            None,
         )
+
+        if next_station is None:
+            raise FuelOptimizationError(
+                "No fuel station is reachable with the available fuel."
+            )
 
         distance_to_station = (
-            next_station.route_position_miles
-            - current_position
+            next_station.route_position_miles - current_position
         )
 
-        fuel_needed = (
-            Decimal(str(distance_to_station))
-            / fuel_efficiency
-        )
+        current_fuel -= Decimal(str(distance_to_station)) / fuel_efficiency
+        current_position = next_station.route_position_miles
 
-        current_fuel -= fuel_needed
-        current_position = (
-            next_station.route_position_miles
-        )
+        remaining_distance = route_distance_miles - current_position
 
-        remaining_distance = (
-            route_distance_miles - current_position
-        )
-
-        if remaining_distance <= float(
-            current_fuel * fuel_efficiency
-        ):
+        if remaining_distance <= float(current_fuel * fuel_efficiency):
             continue
 
+        # Find the nearest station cheaper than this one that is
+        # reachable with a full tank.
         cheaper_stations = [
             station
             for station in ordered_stations
             if station.route_position_miles > current_position
-            and station.route_position_miles - current_position
-            <= max_range_miles
+            and station.route_position_miles - current_position <= max_range
             and station.station.price_per_gallon
             < next_station.station.price_per_gallon
         ]
 
-        if remaining_distance <= max_range_miles:
-            target_fuel = (
-                Decimal(str(remaining_distance))
-                / fuel_efficiency
-            )
-
-        elif cheaper_stations:
-            cheapest_station = min(
+        if cheaper_stations:
+            target_station = min(
                 cheaper_stations,
-                key=lambda station: (
-                    station.station.price_per_gallon,
-                    station.route_position_miles,
-                ),
+                key=lambda station: station.route_position_miles,
             )
-
-            distance_to_cheapest = (
-                cheapest_station.route_position_miles
-                - current_position
+            target_distance = (
+                target_station.route_position_miles - current_position
             )
-
-            target_fuel = (
-                Decimal(str(distance_to_cheapest))
-                / fuel_efficiency
-            )
-
         else:
-            target_fuel = tank_capacity
+            # No cheaper station is reachable: fill enough to reach
+            # the furthest feasible station or the destination.
+            target_distance = min(max_range, remaining_distance)
+
+        target_fuel = Decimal(str(target_distance)) / fuel_efficiency
 
         gallons_to_purchase = max(
             Decimal("0"),
@@ -185,25 +162,23 @@ def optimize_fuel_stops(
                 "Required fuel exceeds tank capacity."
             )
 
-        if gallons_to_purchase <= 0:
-            continue
-
-        fuel_cost = (
-            gallons_to_purchase
-            * next_station.station.price_per_gallon
-        )
-
-        current_fuel += gallons_to_purchase
-        total_cost += fuel_cost
-
-        stops.append(
-            FuelStop(
-                station=next_station,
-                gallons_to_purchase=gallons_to_purchase,
-                fuel_after_purchase_gallons=current_fuel,
-                fuel_cost=fuel_cost,
+        if gallons_to_purchase > 0:
+            fuel_cost = (
+                gallons_to_purchase
+                * next_station.station.price_per_gallon
             )
-        )
+
+            current_fuel += gallons_to_purchase
+            total_cost += fuel_cost
+
+            stops.append(
+                FuelStop(
+                    station=next_station,
+                    gallons_to_purchase=gallons_to_purchase,
+                    fuel_after_purchase_gallons=current_fuel,
+                    fuel_cost=fuel_cost,
+                )
+            )
 
     return FuelOptimizationResult(
         stops=tuple(stops),
