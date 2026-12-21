@@ -6,3 +6,4 @@ shapely
 pytest
 pytest-django
 respx
+pyproj

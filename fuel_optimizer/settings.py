@@ -47,6 +47,22 @@ FUEL_STATIONS_FILE = env(
     default=str(BASE_DIR / "data" / "fuel_stations.csv"),
 )
 
+GEOCODING_API_BASE_URL = env(
+    "GEOCODING_API_BASE_URL",
+    default="https://api.mapbox.com/search/geocode/v6",
+)
+
+GEOCODING_API_TOKEN = env(
+    "GEOCODING_API_TOKEN",
+    default="",
+)
+
+GEOCODING_API_TIMEOUT_SECONDS = env.int(
+    "GEOCODING_API_TIMEOUT_SECONDS",
+    default=10,
+)
+
+
 
 if not DEBUG:
     if not ALLOWED_HOSTS:

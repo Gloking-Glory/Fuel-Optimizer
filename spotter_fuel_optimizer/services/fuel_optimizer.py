@@ -1,0 +1,214 @@
+from dataclasses import dataclass
+from decimal import Decimal
+
+from django.conf import settings
+
+from spotter_fuel_optimizer.services.fuel_station_route_matcher import (
+    RouteStationMatch,
+)
+
+
+class FuelOptimizationError(Exception):
+    """Raised when a safe fuel plan cannot be found."""
+
+
+@dataclass(frozen=True, slots=True)
+class FuelStop:
+    station: RouteStationMatch
+    gallons_to_purchase: Decimal
+    fuel_after_purchase_gallons: Decimal
+    fuel_cost: Decimal
+
+
+@dataclass(frozen=True, slots=True)
+class FuelOptimizationResult:
+    stops: tuple[FuelStop, ...]
+    total_fuel_cost: Decimal
+    starting_fuel_gallons: Decimal
+    ending_fuel_gallons: Decimal
+    total_distance_miles: float
+
+
+def optimize_fuel_stops(
+    route_distance_miles: float,
+    stations: tuple[RouteStationMatch, ...],
+) -> FuelOptimizationResult:
+    tank_capacity = Decimal(
+        str(settings.FUEL_TANK_CAPACITY_GALLONS)
+    )
+    fuel_efficiency = Decimal(
+        str(settings.FUEL_EFFICIENCY_MPG)
+    )
+    starting_fuel = Decimal(
+        str(settings.FUEL_INITIAL_GALLONS)
+    )
+
+    if tank_capacity <= 0 or fuel_efficiency <= 0:
+        raise FuelOptimizationError(
+            "Tank capacity and fuel efficiency must be positive."
+        )
+
+    if starting_fuel < 0 or starting_fuel > tank_capacity:
+        raise FuelOptimizationError(
+            "Initial fuel must be between zero and tank capacity."
+        )
+
+    if route_distance_miles < 0:
+        raise FuelOptimizationError(
+            "Route distance cannot be negative."
+        )
+
+    ordered_stations = sorted(
+        (
+            station
+            for station in stations
+            if 0 < station.route_position_miles < route_distance_miles
+        ),
+        key=lambda station: station.route_position_miles,
+    )
+
+    stops = []
+    total_cost = Decimal("0")
+    current_position = 0.0
+    current_fuel = starting_fuel
+
+    max_range_miles = float(
+        tank_capacity * fuel_efficiency
+    )
+
+    while True:
+        remaining_distance = (
+            route_distance_miles - current_position
+        )
+
+        current_range = float(
+            current_fuel * fuel_efficiency
+        )
+
+        if remaining_distance <= current_range:
+            current_fuel -= (
+                Decimal(str(remaining_distance))
+                / fuel_efficiency
+            )
+            break
+
+        reachable_stations = [
+            station
+            for station in ordered_stations
+            if station.route_position_miles > current_position
+            and station.route_position_miles - current_position
+            <= current_range
+        ]
+
+        if not reachable_stations:
+            raise FuelOptimizationError(
+                "No fuel station is reachable before running out of fuel."
+            )
+
+        next_station = min(
+            reachable_stations,
+            key=lambda station: (
+                station.station.price_per_gallon,
+                station.route_position_miles,
+            ),
+        )
+
+        distance_to_station = (
+            next_station.route_position_miles
+            - current_position
+        )
+
+        fuel_needed = (
+            Decimal(str(distance_to_station))
+            / fuel_efficiency
+        )
+
+        current_fuel -= fuel_needed
+        current_position = (
+            next_station.route_position_miles
+        )
+
+        remaining_distance = (
+            route_distance_miles - current_position
+        )
+
+        if remaining_distance <= float(
+            current_fuel * fuel_efficiency
+        ):
+            continue
+
+        cheaper_stations = [
+            station
+            for station in ordered_stations
+            if station.route_position_miles > current_position
+            and station.route_position_miles - current_position
+            <= max_range_miles
+            and station.station.price_per_gallon
+            < next_station.station.price_per_gallon
+        ]
+
+        if remaining_distance <= max_range_miles:
+            target_fuel = (
+                Decimal(str(remaining_distance))
+                / fuel_efficiency
+            )
+
+        elif cheaper_stations:
+            cheapest_station = min(
+                cheaper_stations,
+                key=lambda station: (
+                    station.station.price_per_gallon,
+                    station.route_position_miles,
+                ),
+            )
+
+            distance_to_cheapest = (
+                cheapest_station.route_position_miles
+                - current_position
+            )
+
+            target_fuel = (
+                Decimal(str(distance_to_cheapest))
+                / fuel_efficiency
+            )
+
+        else:
+            target_fuel = tank_capacity
+
+        gallons_to_purchase = max(
+            Decimal("0"),
+            target_fuel - current_fuel,
+        )
+
+        if current_fuel + gallons_to_purchase > tank_capacity:
+            raise FuelOptimizationError(
+                "Required fuel exceeds tank capacity."
+            )
+
+        if gallons_to_purchase <= 0:
+            continue
+
+        fuel_cost = (
+            gallons_to_purchase
+            * next_station.station.price_per_gallon
+        )
+
+        current_fuel += gallons_to_purchase
+        total_cost += fuel_cost
+
+        stops.append(
+            FuelStop(
+                station=next_station,
+                gallons_to_purchase=gallons_to_purchase,
+                fuel_after_purchase_gallons=current_fuel,
+                fuel_cost=fuel_cost,
+            )
+        )
+
+    return FuelOptimizationResult(
+        stops=tuple(stops),
+        total_fuel_cost=total_cost,
+        starting_fuel_gallons=starting_fuel,
+        ending_fuel_gallons=current_fuel,
+        total_distance_miles=route_distance_miles,
+    )
