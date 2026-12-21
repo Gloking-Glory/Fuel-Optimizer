@@ -6,6 +6,7 @@ from django.test import override_settings
 from spotter_fuel_optimizer.services.geocoding_service import (
     Coordinates,
     GeocodingError,
+    geocode_location,
     geocode_station_address,
 )
 
@@ -150,3 +151,31 @@ def test_empty_address_raises_error():
         match="empty",
     ):
         geocode_station_address("", "", "")
+
+
+@respx.mock
+def test_geocodes_user_location_with_us_country_filter(
+    geocoding_settings,
+    geocoding_payload,
+):
+    route = respx.get(
+        f"{BASE_URL}/forward"
+    ).mock(
+        return_value=httpx.Response(
+            200,
+            json=geocoding_payload,
+        )
+    )
+
+    result = geocode_location("Dallas, TX")
+
+    assert result == Coordinates(
+        latitude=30.2672,
+        longitude=-97.7431,
+    )
+
+    assert route.called
+    assert route.calls[0].request.url.params["country"] == "US"
+    assert route.calls[0].request.url.params["q"] == (
+        "Dallas, TX, USA"
+    )

@@ -10,6 +10,7 @@ from spotter_fuel_optimizer.serializers import (
 )
 from spotter_fuel_optimizer.services.geocoding_service import (
     GeocodingError,
+    GeocodingProviderError,
     geocode_location,
 )
 from spotter_fuel_optimizer.services.geocoded_station_loader import (
@@ -69,6 +70,12 @@ class FuelOptimizationAPIView(APIView):
             optimization = optimize_fuel_stops(
                 route_distance_miles=route.distance_miles,
                 stations=matched_stations.matches,
+            )
+
+        except GeocodingProviderError as exc:
+            return Response(
+                {"error": str(exc)},
+                status=status.HTTP_502_BAD_GATEWAY,
             )
 
         except GeocodingError as exc:

@@ -2,16 +2,15 @@ from decimal import Decimal
 from unittest.mock import patch
 
 import pytest
-from rest_framework.test import APIClient
 from django.test import override_settings
+from rest_framework.test import APIClient
 
 from spotter_fuel_optimizer.services.geocoding_service import (
     Coordinates,
     GeocodingError,
+    GeocodingProviderError,
 )
-from spotter_fuel_optimizer.services.geocoded_station_loader import (
-    GeocodedFuelStation,
-)
+
 from spotter_fuel_optimizer.services.route_service import Route
 from spotter_fuel_optimizer.services.fuel_station_route_matcher import (
     RouteStationMatch,
@@ -22,11 +21,6 @@ from spotter_fuel_optimizer.services.fuel_optimizer import (
     FuelOptimizationResult,
     FuelStop,
 )
-
-
-@pytest.fixture
-def api_client():
-    return APIClient()
 
 
 @pytest.fixture
@@ -45,7 +39,7 @@ def mock_route():
 def api_client():
     with override_settings(SECURE_SSL_REDIRECT=False):
         yield APIClient()
-        
+       
 
 @pytest.fixture
 def mock_station():
@@ -164,3 +158,28 @@ def test_fuel_optimization_api_returns_geocoding_error(
 
     assert response.status_code == 400
     assert response.data["error"] == "Location could not be resolved."
+
+
+@patch(
+    "spotter_fuel_optimizer.views.geocode_location",
+    side_effect=GeocodingProviderError(
+        "Geocoding provider request timed out."
+    ),
+)
+def test_fuel_optimization_api_returns_gateway_error_on_geocoding_provider_failure(
+    mock_geocode,
+    api_client,
+):
+    response = api_client.post(
+        "/api/v1/fuel-optimization/",
+        {
+            "origin": "Dallas, TX",
+            "destination": "Los Angeles, CA",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 502
+    assert response.data["error"] == (
+        "Geocoding provider request timed out."
+    )

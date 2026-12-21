@@ -9,6 +9,10 @@ class GeocodingError(Exception):
     """Raised when a station address cannot be geocoded."""
 
 
+class GeocodingProviderError(GeocodingError):
+    """Raised when the geocoding provider fails."""
+
+
 @dataclass(frozen=True, slots=True)
 class Coordinates:
     latitude: float
@@ -19,6 +23,7 @@ def geocode_station_address(
     address: str,
     city: str,
     state: str,
+    country: str | None = None,
 ) -> Coordinates:
     """Resolve a fuel station address into coordinates."""
 
@@ -37,34 +42,41 @@ def geocode_station_address(
         raise GeocodingError("Station address is empty.")
 
     try:
+        params = {
+            "q": query,
+            "access_token": settings.GEOCODING_API_TOKEN,
+            "limit": 1,
+            "autocomplete": "false",
+        }
+
+        if country:
+            params["country"] = country
+
         response = httpx.get(
             f"{settings.GEOCODING_API_BASE_URL.rstrip('/')}/forward",
-            params={
-                "q": query,
-                "access_token": settings.GEOCODING_API_TOKEN,
-                "limit": 1,
-                "autocomplete": "false",
-            },
+            params=params,
             timeout=settings.GEOCODING_API_TIMEOUT_SECONDS,
         )
         response.raise_for_status()
         data = response.json()
 
     except httpx.TimeoutException as exc:
-        raise GeocodingError("Geocoding provider request timed out.") from exc
+        raise GeocodingProviderError(
+            "Geocoding provider request timed out."
+        ) from exc
 
     except httpx.HTTPStatusError as exc:
-        raise GeocodingError(
+        raise GeocodingProviderError(
             "Geocoding provider returned an unsuccessful response."
         ) from exc
 
     except httpx.RequestError as exc:
-        raise GeocodingError(
+        raise GeocodingProviderError(
             "Could not connect to the geocoding provider."
         ) from exc
 
     except ValueError as exc:
-        raise GeocodingError(
+        raise GeocodingProviderError(
             "Geocoding provider returned invalid JSON."
         ) from exc
 
@@ -82,7 +94,7 @@ def geocode_station_address(
         raise
 
     except (KeyError, TypeError, ValueError, IndexError) as exc:
-        raise GeocodingError(
+        raise GeocodingProviderError(
             "Geocoding provider returned an invalid response."
         ) from exc
 
@@ -92,7 +104,7 @@ def geocode_station_address(
         or not -90 <= latitude <= 90
         or not -180 <= longitude <= 180
     ):
-        raise GeocodingError(
+        raise GeocodingProviderError(
             "Geocoding provider returned invalid coordinates."
         )
 
@@ -113,4 +125,5 @@ def geocode_location(location: str) -> Coordinates:
         address=location,
         city="",
         state="",
+        country="US",
     )
