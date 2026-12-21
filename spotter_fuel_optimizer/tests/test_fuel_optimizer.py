@@ -188,7 +188,6 @@ def test_buys_only_enough_fuel_to_reach_destination(
 
     assert result.total_fuel_cost == Decimal("105.000")
     assert result.ending_fuel_gallons == Decimal("0") 
-    Decimal("0.0")
     assert len(result.stops) == 1
     assert result.stops[0].gallons_to_purchase == Decimal("35")
 
