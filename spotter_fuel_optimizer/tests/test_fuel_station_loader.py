@@ -91,3 +91,30 @@ def test_missing_required_column_raises_error(tmp_path):
 
     with pytest.raises(FuelStationDataError, match="missing required columns"):
         load_fuel_stations(csv_path)
+
+
+def test_load_fuel_stations_keeps_cheapest_price_and_station_details(
+    tmp_path,
+):
+    csv_file = tmp_path / "fuel_stations.csv"
+    csv_file.write_text(
+        "OPIS Truckstop ID,Truckstop Name,Address,City,State,Rack ID,Retail Price\n"
+        "123,Travel Center A,I-80 Exit 10,Lincoln,NE,100,3.85\n"
+        "123,Travel Center A,I-80 Exit 10,Lincoln,NE,100,3.65\n"
+        "123,Travel Center A,I-80 Exit 10,Lincoln,NE,100,3.95\n",
+        encoding="utf-8",
+    )
+
+    stations = load_fuel_stations(csv_file)
+
+    assert len(stations) == 1
+
+    station = stations[0]
+
+    assert station.station_id == "123"
+    assert station.name == "Travel Center A"
+    assert station.address == "I-80 Exit 10"
+    assert station.city == "Lincoln"
+    assert station.state == "NE"
+    assert station.rack_id == "100"
+    assert station.price_per_gallon == Decimal("3.65")
