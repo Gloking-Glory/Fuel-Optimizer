@@ -11,13 +11,20 @@ from spotter_fuel_optimizer.services.geocoding_service import (
     GeocodingProviderError,
 )
 
-from spotter_fuel_optimizer.services.route_service import Route
+from spotter_fuel_optimizer.services.route_service import (
+    Route,
+    RouteCalculationError,
+)
 from spotter_fuel_optimizer.services.fuel_station_route_matcher import (
     RouteStationMatch,
     RouteStationMatchResult,
 )
-from spotter_fuel_optimizer.services.fuel_station_loader import FuelStation
+from spotter_fuel_optimizer.services.fuel_station_loader import (
+    FuelStation,
+    FuelStationDataError,
+)
 from spotter_fuel_optimizer.services.fuel_optimizer import (
+    FuelOptimizationError,
     FuelOptimizationResult,
     FuelStop,
 )
@@ -39,7 +46,7 @@ def mock_route():
 def api_client():
     with override_settings(SECURE_SSL_REDIRECT=False):
         yield APIClient()
-       
+
 
 @pytest.fixture
 def mock_station():
@@ -182,4 +189,117 @@ def test_fuel_optimization_api_returns_gateway_error_on_geocoding_provider_failu
     assert response.status_code == 502
     assert response.data["error"] == (
         "Geocoding provider request timed out."
+    )
+
+
+@patch(
+    "spotter_fuel_optimizer.views.calculate_route",
+    side_effect=RouteCalculationError(
+        "Routing provider request failed."
+    ),
+)
+@patch(
+    "spotter_fuel_optimizer.views.geocode_location",
+    return_value=Coordinates(32.7767, -96.7970),
+)
+def test_fuel_optimization_api_returns_gateway_error_on_route_failure(
+    mock_geocode,
+    mock_calculate_route,
+    api_client,
+):
+    response = api_client.post(
+        "/api/v1/fuel-optimization/",
+        {
+            "origin": "Dallas, TX",
+            "destination": "Los Angeles, CA",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 502
+    assert response.data["error"] == (
+        "Routing provider request failed."
+    )
+
+
+@patch(
+    "spotter_fuel_optimizer.views.load_geocoded_fuel_stations",
+    side_effect=FuelStationDataError(
+        "Fuel station dataset could not be loaded."
+    ),
+)
+@patch(
+    "spotter_fuel_optimizer.views.calculate_route",
+)
+@patch(
+    "spotter_fuel_optimizer.views.geocode_location",
+    return_value=Coordinates(32.7767, -96.7970),
+)
+def test_fuel_optimization_api_returns_service_unavailable_on_station_data_error(
+    mock_geocode,
+    mock_calculate_route,
+    mock_load_stations,
+    api_client,
+    mock_route,
+):
+    mock_calculate_route.return_value = mock_route
+
+    response = api_client.post(
+        "/api/v1/fuel-optimization/",
+        {
+            "origin": "Dallas, TX",
+            "destination": "Los Angeles, CA",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 503
+    assert response.data["error"] == (
+        "Fuel station dataset is unavailable or invalid."
+    )
+
+
+@patch(
+    "spotter_fuel_optimizer.views.optimize_fuel_stops",
+    side_effect=FuelOptimizationError(
+        "No feasible fuel stop plan exists."
+    ),
+)
+@patch(
+    "spotter_fuel_optimizer.views.match_stations_to_route",
+)
+@patch(
+    "spotter_fuel_optimizer.views.load_geocoded_fuel_stations",
+    return_value=[],
+)
+@patch(
+    "spotter_fuel_optimizer.views.calculate_route",
+)
+@patch(
+    "spotter_fuel_optimizer.views.geocode_location",
+    return_value=Coordinates(32.7767, -96.7970),
+)
+def test_fuel_optimization_api_returns_unprocessable_entity_on_optimization_error(
+    mock_geocode,
+    mock_calculate_route,
+    mock_load_stations,
+    mock_match_stations,
+    mock_optimize,
+    api_client,
+    mock_route,
+):
+    mock_calculate_route.return_value = mock_route
+
+    response = api_client.post(
+        "/api/v1/fuel-optimization/",
+        {
+            "origin": "Dallas, TX",
+            "destination": "Los Angeles, CA",
+        },
+        format="json",
+    )
+
+    assert response.status_code == 422
+    assert response.data["error"] == (
+        "No feasible fuel stop plan exists."
     )
