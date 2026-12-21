@@ -37,6 +37,7 @@ ROUTING_API_BASE_URL = env(
     "ROUTING_API_BASE_URL",
     default="https://valhalla1.openstreetmap.de"
 )
+
 ROUTING_API_TIMEOUT_SECONDS = env.int(
     "ROUTING_API_TIMEOUT_SECONDS",
     default=15
@@ -46,6 +47,38 @@ FUEL_STATIONS_FILE = env(
     "FUEL_STATIONS_FILE",
     default=str(BASE_DIR / "data" / "fuel_stations.csv"),
 )
+
+FUEL_STATIONS_COORDINATES_FILE = env(
+    "FUEL_STATIONS_COORDINATES_FILE",
+    default=str(BASE_DIR / "data" / "fuel_stations_geocoded.json"),
+)
+
+FUEL_TANK_CAPACITY_GALLONS = env("FUEL_TANK_CAPACITY_GALLONS", default=50)
+
+FUEL_EFFICIENCY_MPG = env("FUEL_EFFICIENCY_MPG", default=10)
+
+FUEL_INITIAL_GALLONS = env("FUEL_INITIAL_GALLONS", default=25)
+
+FUEL_STATION_ROUTE_TOLERANCE_MILES = env(
+    "FUEL_STATION_ROUTE_TOLERANCE_MILES",
+    default=5,
+)
+
+GEOCODING_API_BASE_URL = env(
+    "GEOCODING_API_BASE_URL",
+    default="https://api.mapbox.com/search/geocode/v6",
+)
+
+GEOCODING_API_TOKEN = env(
+    "GEOCODING_API_TOKEN",
+    default="",
+)
+
+GEOCODING_API_TIMEOUT_SECONDS = env.int(
+    "GEOCODING_API_TIMEOUT_SECONDS",
+    default=10,
+)
+
 
 
 if not DEBUG:
