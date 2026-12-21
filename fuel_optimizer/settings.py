@@ -33,8 +33,19 @@ ALLOWED_HOSTS = env.list(
     default=["localhost", "127.0.0.1"] if DEBUG else [],
 )
 
-ROUTING_API_BASE_URL = env("ROUTING_API_BASE_URL", default="https://valhalla1.openstreetmap.de")
-ROUTING_API_TIMEOUT_SECONDS = env.int("ROUTING_API_TIMEOUT_SECONDS", default=15)
+ROUTING_API_BASE_URL = env(
+    "ROUTING_API_BASE_URL",
+    default="https://valhalla1.openstreetmap.de"
+)
+ROUTING_API_TIMEOUT_SECONDS = env.int(
+    "ROUTING_API_TIMEOUT_SECONDS",
+    default=15
+)
+
+FUEL_STATIONS_FILE = env(
+    "FUEL_STATIONS_FILE",
+    default=str(BASE_DIR / "data" / "fuel_stations.csv"),
+)
 
 
 if not DEBUG:
