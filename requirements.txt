@@ -1,0 +1,8 @@
+Django==6.1.4
+djangorestframework
+django-environ
+httpx
+shapely
+pytest
+pytest-django
+respx
