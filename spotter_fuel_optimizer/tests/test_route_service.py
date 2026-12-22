@@ -7,7 +7,7 @@ import json
 import respx
 
 from spotter_fuel_optimizer.services.route_service import (
-    RouteCalculationError,
+    RouteCalculationError   ,
     calculate_route,
 )
 
