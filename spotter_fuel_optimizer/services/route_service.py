@@ -1,3 +1,5 @@
+import math
+
 from dataclasses import dataclass
 
 import httpx
@@ -94,8 +96,10 @@ def calculate_route(
         ) from exc
 
     if (
-        not distance_miles > 0
-        or not duration_seconds > 0
+        not math.isfinite(distance_miles)
+        or distance_miles <= 0
+        or not math.isfinite(duration_seconds)
+        or duration_seconds <= 0
         or len(geometry) < 2
     ):
         raise RouteCalculationError(

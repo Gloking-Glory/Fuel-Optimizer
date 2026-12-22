@@ -2,6 +2,8 @@ import httpx
 import pytest
 from django.test import override_settings
 
+import json
+
 import respx
 
 from spotter_fuel_optimizer.services.route_service import (
@@ -156,6 +158,51 @@ def test_unusable_route_is_rejected(route_settings):
                     ],
                 },
             },
+        )
+    )
+
+    with pytest.raises(
+        RouteCalculationError,
+        match="unusable route",
+    ):
+        calculate_route(
+            32.8,
+            -96.8,
+            33.2,
+            -97.2,
+        )
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("length", float("nan")),
+        ("length", float("inf")),
+        ("length", float("-inf")),
+        ("time", float("nan")),
+        ("time", float("inf")),
+        ("time", float("-inf")),
+    ],
+)
+@respx.mock
+def test_non_finite_route_metrics_are_rejected(
+    field,
+    value,
+    route_payload,
+    route_settings,
+):
+    route_payload["trip"]["summary"][field] = value
+
+    response_body = json.dumps(
+        route_payload,
+        allow_nan=True,
+    )
+
+    respx.post(f"{BASE_URL}/route").mock(
+        return_value=httpx.Response(
+            200,
+            content=response_body,
+            headers={"Content-Type": "application/json"},
         )
     )
 
