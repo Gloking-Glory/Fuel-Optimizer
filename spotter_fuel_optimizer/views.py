@@ -1,4 +1,3 @@
-from decimal import Decimal
 
 from django.conf import settings
 from rest_framework import status
@@ -30,6 +29,17 @@ from spotter_fuel_optimizer.services.fuel_optimizer import (
     FuelOptimizationError,
     optimize_fuel_stops,
 )
+
+
+class HealthCheckAPIView(APIView):
+    def get(self, request):
+        return Response(
+            {
+                "status": "healthy",
+                "service": "spotter-fuel-optimizer",
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class FuelOptimizationAPIView(APIView):
