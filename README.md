@@ -1,39 +1,43 @@
 # Fuel Optimizer USA
 
-A Django REST API that calculates a driving route across the United States and recommends fuel stops to reduce total refueling cost while keeping the vehicle within its fuel capacity and range.
+A Django REST API that calculates driving routes across the United States and recommends fuel stops to reduce refueling costs while respecting vehicle fuel capacity, efficiency, and range.
 
-**Live API:** [https://fuel-optimizer-usa.vercel.app/]
+**Live Application:** [Fuel Optimizer USA](https://fuel-optimizer-usa.vercel.app/)
 
-**Health Check:** [https://fuel-optimizer-usa.vercel.app/api/v1/health_check/?format=json]
+**Health Check:** [Health Check Endpoint](https://fuel-optimizer-usa.vercel.app/api/v1/health_check/?format=json)
 
-**Repository:** [https://github.com/Gloking-Glory/Fuel-Optimizer]
+**Repository:** [GitHub](https://github.com/Gloking-Glory/Fuel-Optimizer)
 
 ## Overview
 
-Fuel Optimizer helps plan fuel-efficient road trips by combining route calculation, fuel station data, and fuel stop optimization.
+Fuel Optimizer helps drivers plan cost-effective road trips by combining address geocoding, driving route calculation, fuel station data, and fuel stop optimization.
 
 Given an origin and destination in the United States, the API:
 
-1. Resolves the locations into geographic coordinates.
-2. Calculates a driving route and retrieves its distance, duration, and geometry.
-3. Loads fuel station records containing prices and geographic coordinates.
-4. Identifies stations located close to the calculated route.
-5. Determines feasible refueling stops based on the vehicle's fuel capacity and remaining fuel.
-6. Selects fuel purchases based on station prices and the distance to subsequent stations.
-7. Returns the route, recommended stops, fuel purchases, and estimated total fuel cost.
+1. Geocodes the origin and destination into geographic coordinates.
+2. Calculates a driving route using Valhalla.
+3. Retrieves route distance, duration, and geometry.
+4. Loads fuel station records containing station details, prices, and geographic coordinates.
+5. Identifies fuel stations located near the calculated route.
+6. Evaluates feasible refueling stops based on the vehicle's fuel capacity and remaining fuel.
+7. Determines fuel purchase quantities and selects suitable stations based on fuel prices and onward reachability.
+8. Returns route details, recommended fuel stops, fuel purchases, estimated fuel cost, and remaining fuel.
 
-The application is built with Django and Django REST Framework. It uses external services for geocoding and routing, while fuel station matching and fuel optimization are performed locally.
+The application uses Django and Django REST Framework. External services handle geocoding and routing, while fuel station matching and fuel optimization are performed locally.
 
 ## Features
 
 - US city and address geocoding
 - Driving route calculation through Valhalla
-- Fuel station data loading and validation
+- Fuel station CSV data loading and validation
+- Pre-geocoded fuel station dataset generation
+- Resumable station geocoding preprocessing
 - Geospatial matching of fuel stations to a route
 - Fuel stop optimization based on vehicle capacity and fuel efficiency
-- Fuel price and purchase cost calculations
+- Fuel purchase quantity calculation
+- Fuel price and total cost estimation
 - Structured REST API responses
-- Error handling for invalid inputs, provider failures, missing station data, and infeasible fuel plans
+- API validation and error handling
 - Health-check endpoint for deployment monitoring
 - Automated tests using pytest, pytest-django, and respx
 
@@ -62,31 +66,41 @@ The optimization uses the following vehicle configuration:
 | Maximum full-tank range | 500 miles |
 | Fuel station route tolerance | 5 miles |
 
-The vehicle begins the journey with half a tank of fuel. Fuel purchases are made as needed to continue the route, with station prices and future reachability considered when selecting refueling stops.
+The vehicle begins the journey with half a tank of fuel.
 
-The vehicle does not need to arrive at the destination with a full tank. Fuel remaining at the destination is calculated from the route distance and the fuel purchased along the way.
+Fuel purchases are made as needed to continue the route, considering station prices, tank capacity, remaining fuel, and the distance to subsequent stations.
+
+The vehicle does not need to arrive at its destination with a full tank. The remaining fuel is calculated from the starting fuel and fuel purchased during the journey, minus fuel consumed.
 
 ## External Services
 
 ### Mapbox Geocoding
 
-Mapbox is used to resolve origin and destination addresses into coordinates.
+Mapbox is used to resolve origin and destination addresses into geographic coordinates.
 
 The API restricts user-location geocoding to the United States.
 
 A valid Mapbox access token is required for geocoding requests.
 
+The application handles geocoding errors, provider failures, malformed responses, and request timeouts.
+
 ### Valhalla Routing
 
-Valhalla is used to calculate driving routes between the resolved coordinates.
+Valhalla calculates driving routes between resolved geographic coordinates.
 
-The routing service provides route distance, duration, and geometry. Route geometry is represented as longitude and latitude coordinate pairs.
+The routing service provides:
+
+- Route distance
+- Estimated route duration
+- Route geometry
+
+Route geometry is represented as coordinate pairs in `[longitude, latitude]` order.
 
 The default routing service URL is:
 
 `https://valhalla1.openstreetmap.de`
 
-This is a public routing service, so availability and response times depend on the provider.
+This is a public routing service. Availability, response times, and routing results depend on the provider.
 
 ## Fuel Station Data
 
@@ -94,7 +108,7 @@ The project uses a fuel station dataset containing station details and retail fu
 
 The original CSV dataset is located at:
 
-`data/fuel_stations.csv`
+`fuel_optimizer/data/fuel_stations.csv`
 
 The CSV contains the following required columns:
 
@@ -106,28 +120,77 @@ The CSV contains the following required columns:
 - `Rack ID`
 - `Retail Price`
 
-The loader validates the dataset, skips records without valid station IDs or prices, and retains one record per station ID.
+The station loader validates the dataset, skips records with missing station IDs or invalid prices, and retains one record per station ID.
+
+When duplicate station IDs have different valid prices, the loader retains the cheapest valid price while preserving the station details.
 
 ### Geocoded Station Dataset
 
 The fuel optimization API uses a separate pre-geocoded station dataset:
 
-`data/fuel_stations_geocoded.json`
+`fuel_optimizer/data/fuel_stations_geocoded.json`
 
-This dataset contains station information together with latitude and longitude coordinates. The API loads this dataset at request time to match fuel stations to the calculated route.
+This dataset contains fuel station details together with geographic coordinates.
 
-The original CSV and the geocoded JSON file serve different purposes:
+The optimization API loads this dataset to match fuel stations to the calculated route. It does not geocode every station during an optimization request.
 
-- `FUEL_STATIONS_FILE` points to the original CSV.
-- `FUEL_STATIONS_COORDINATES_FILE` points to the JSON dataset used by the optimization API.
+The CSV and JSON files serve different purposes:
 
-The CSV alone does not provide the coordinates required by the runtime route-matching process. Ensure the geocoded JSON dataset is available in the local or deployed environment before making fuel optimization requests.
+- `FUEL_STATIONS_FILE` points to the original CSV source dataset.
+- `FUEL_STATIONS_COORDINATES_FILE` points to the generated JSON dataset used by the optimization API.
+
+The CSV does not contain the geographic coordinates required for route matching. The JSON dataset must be generated and available before the fuel optimization endpoint can successfully process requests.
 
 If the runtime dataset is missing or invalid, the API returns `503 Service Unavailable`.
 
+## Station Data Preprocessing
+
+The project includes a Django management command that geocodes the fuel station dataset and generates the JSON file required by the optimization API.
+
+### Run Preprocessing
+
+From the project root:
+
+```powershell
+python manage.py preprocess_fuel_stations
+```
+
+The command:
+
+1. Loads and validates the source CSV.
+2. Reads any previously generated geocoded station records.
+3. Reuses existing valid coordinates instead of geocoding the same stations again.
+4. Geocodes stations that do not yet have coordinates.
+5. Saves successful station records to the generated JSON dataset.
+6. Writes unresolved station information to a separate JSON file after a completed run.
+
+### Generated Files
+
+Successful geocoded station data:
+
+`fuel_optimizer/data/fuel_stations_geocoded.json`
+
+Unresolved station information:
+
+`fuel_optimizer/data/fuel_stations_unresolved.json`
+
+The generated dataset contains station details, prices, latitude, and longitude.
+
+### Resuming Preprocessing
+
+The preprocessing command supports resuming from previously generated geocoded records.
+
+If the command is interrupted, it saves successful records before exiting. Run the same command again to continue processing stations that have not yet been geocoded.
+
+The command periodically saves checkpoints to reduce the amount of progress lost if preprocessing is interrupted.
+
+Geocoding depends on the external provider's availability and response times. Some station addresses may remain unresolved because of provider failures, timeouts, or invalid address data.
+
+The generated dataset should be checked before deployment to ensure it contains enough valid station records for route matching and optimization.
+
 ## API Documentation
 
-### Base URL
+### Base URLs
 
 Local development:
 
@@ -141,7 +204,7 @@ Production:
 
 **GET** `/api/v1/health_check/`
 
-Checks whether the Django API is responding.
+Checks whether the Django application is responding.
 
 Example:
 
@@ -166,7 +229,7 @@ The health check verifies application availability. It does not verify that the 
 
 **POST** `/api/v1/fuel-optimization/`
 
-Calculates a route and returns a fuel stop plan.
+Calculates a driving route and returns a fuel stop optimization plan.
 
 #### Request
 
@@ -195,7 +258,7 @@ curl -X POST \
 
 #### Successful Response
 
-The response includes the resolved input locations, route details, fuel calculations, and recommended stops.
+The response includes the origin and destination, route details, fuel calculations, and recommended stops.
 
 ```json
 {
@@ -231,7 +294,7 @@ The response includes the resolved input locations, route details, fuel calculat
 }
 ```
 
-*The values above are illustrative and do not represent a live optimization result.*
+*This response is illustrative. Values and station details do not represent a live optimization result.*
 
 #### Response Fields
 
@@ -241,8 +304,8 @@ The response includes the resolved input locations, route details, fuel calculat
 | `destination` | Submitted destination location |
 | `route.distance_miles` | Total driving route distance in miles |
 | `route.duration_seconds` | Estimated route duration in seconds |
-| `route.geometry` | Route coordinates in `[longitude, latitude]` order |
-| `fuel.starting_gallons` | Fuel available at the start |
+| `route.geometry` | Route geometry as `[longitude, latitude]` coordinate pairs |
+| `fuel.starting_gallons` | Fuel available at the beginning of the trip |
 | `fuel.ending_gallons` | Estimated fuel remaining at the destination |
 | `fuel.total_cost` | Total cost of fuel purchased during the trip |
 | `stops` | Recommended refueling stops |
@@ -269,7 +332,7 @@ Error responses contain an `error` field describing the issue. Serializer valida
 - A Mapbox access token
 - Access to a Valhalla routing service
 - The fuel station CSV dataset
-- The geocoded station JSON dataset for successful optimization requests
+- The generated geocoded station JSON dataset for successful optimization requests
 
 The project was developed and tested with Python 3.15.2 and Django 6.1.4.
 
@@ -316,8 +379,8 @@ ALLOWED_HOSTS=localhost,127.0.0.1
 ROUTING_API_BASE_URL=https://valhalla1.openstreetmap.de
 ROUTING_API_TIMEOUT_SECONDS=15
 
-FUEL_STATIONS_FILE=data/fuel_stations.csv
-FUEL_STATIONS_COORDINATES_FILE=data/fuel_stations_geocoded.json
+FUEL_STATIONS_FILE=fuel_optimizer/data/fuel_stations.csv
+FUEL_STATIONS_COORDINATES_FILE=fuel_optimizer/data/fuel_stations_geocoded.json
 
 FUEL_TANK_CAPACITY_GALLONS=50
 FUEL_EFFICIENCY_MPG=10
@@ -334,7 +397,17 @@ Replace the placeholder secret and Mapbox token with valid local values.
 
 Do not commit `.env` files or real API credentials to source control.
 
-### 5. Start the Development Server
+### 5. Generate the Geocoded Station Dataset
+
+```powershell
+python manage.py preprocess_fuel_stations
+```
+
+This command generates the station coordinate dataset required by the optimization API.
+
+It may take time to complete because it relies on external geocoding requests.
+
+### 6. Start the Development Server
 
 ```bash
 python manage.py runserver
@@ -374,21 +447,41 @@ Run a specific test module:
 python -m pytest spotter_fuel_optimizer/tests/test_fuel_optimization_api.py
 ```
 
-Tests cover fuel station data loading, geocoding, route calculation, station matching, fuel optimization, API responses, health checks, validation, and provider or dataset error handling.
+Tests cover:
+
+- Fuel station CSV loading and validation
+- Geocoding request handling and provider errors
+- Route calculation and invalid route data
+- Fuel station preprocessing and checkpoint behavior
+- Route station matching
+- Fuel stop optimization
+- API success and validation responses
+- API error handling for provider and dataset failures
+- Health-check endpoint behavior
 
 External provider calls are mocked in service tests so tests do not depend on live geocoding or routing services.
 
 ## Deployment
 
-The API is deployed on Vercel:
+The API is deployed on Vercel.
 
-**Application:** [https://fuel-optimizer-usa.vercel.app/]
+**Application:** [Fuel Optimizer USA](https://fuel-optimizer-usa.vercel.app/)
 
-**Health Check:** [https://fuel-optimizer-usa.vercel.app/api/v1/health_check/?format=json]
+**Health Check:** [Health Check Endpoint](https://fuel-optimizer-usa.vercel.app/api/v1/health_check/?format=json)
 
 The deployed health-check endpoint has been verified to return a healthy response.
 
-For fuel optimization to work in deployment, ensure the production environment has the required configuration, Mapbox credentials, and access to the geocoded station dataset.
+### Production Requirements
+
+For fuel optimization requests to work successfully in deployment, ensure that:
+
+- Required environment variables are configured in Vercel.
+- The production Mapbox token is valid.
+- The routing provider is accessible.
+- The generated geocoded station dataset is included in the deployment and can be read by the application.
+- The station dataset is valid and contains usable station records.
+
+The health check confirms that the application is responding, but it does not confirm that all external services or runtime data dependencies are ready.
 
 ## Author
 
