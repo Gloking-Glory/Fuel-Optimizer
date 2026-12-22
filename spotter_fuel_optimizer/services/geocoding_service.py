@@ -1,12 +1,17 @@
 from dataclasses import dataclass
 import math
+import time
 
 import httpx
 from django.conf import settings
 
 
+MAX_GEOCODING_ATTEMPTS = 3
+RETRY_BACKOFF_SECONDS = 1
+
+
 class GeocodingError(Exception):
-    """Raised when a station address cannot be geocoded."""
+    """Raised when a geocoding request cannot be completed."""
 
 
 class GeocodingProviderError(GeocodingError):
@@ -25,7 +30,7 @@ def geocode_station_address(
     state: str,
     country: str | None = None,
 ) -> Coordinates:
-    """Resolve a fuel station address into coordinates."""
+    """Resolve a station address into coordinates with transient-error retries."""
 
     station_details = (address, city, state)
 
@@ -34,57 +39,75 @@ def geocode_station_address(
 
     query = ", ".join(
         part.strip()
-        for part in (*station_details,  "USA")
+        for part in (*station_details, "USA")
         if part and part.strip()
     )
 
-    if not query:
-        raise GeocodingError("Station address is empty.")
+    params = {
+        "q": query,
+        "access_token": settings.GEOCODING_API_TOKEN,
+        "limit": 1,
+        "autocomplete": "false",
+    }
 
-    try:
-        params = {
-            "q": query,
-            "access_token": settings.GEOCODING_API_TOKEN,
-            "limit": 1,
-            "autocomplete": "false",
-        }
+    if country:
+        params["country"] = country
 
-        if country:
-            params["country"] = country
+    for attempt in range(1, MAX_GEOCODING_ATTEMPTS + 1):
+        try:
+            response = httpx.get(
+                f"{settings.GEOCODING_API_BASE_URL.rstrip('/')}/forward",
+                params=params,
+                timeout=settings.GEOCODING_API_TIMEOUT_SECONDS,
+            )
+            response.raise_for_status()
+            data = response.json()
 
-        response = httpx.get(
-            f"{settings.GEOCODING_API_BASE_URL.rstrip('/')}/forward",
-            params=params,
-            timeout=settings.GEOCODING_API_TIMEOUT_SECONDS,
-        )
-        response.raise_for_status()
-        data = response.json()
+        except httpx.TimeoutException as exc:
+            if attempt < MAX_GEOCODING_ATTEMPTS:
+                time.sleep(RETRY_BACKOFF_SECONDS * attempt)
+                continue
 
-    except httpx.TimeoutException as exc:
-        raise GeocodingProviderError(
-            "Geocoding provider request timed out."
-        ) from exc
+            raise GeocodingProviderError(
+                "Geocoding provider request timed out after retries."
+            ) from exc
 
-    except httpx.HTTPStatusError as exc:
-        raise GeocodingProviderError(
-            "Geocoding provider returned an unsuccessful response."
-        ) from exc
+        except httpx.HTTPStatusError as exc:
+            status_code = exc.response.status_code
 
-    except httpx.RequestError as exc:
-        raise GeocodingProviderError(
-            "Could not connect to the geocoding provider."
-        ) from exc
+            if (
+                status_code == 429 or 500 <= status_code <= 599
+            ) and attempt < MAX_GEOCODING_ATTEMPTS:
+                time.sleep(RETRY_BACKOFF_SECONDS * attempt)
+                continue
 
-    except ValueError as exc:
-        raise GeocodingProviderError(
-            "Geocoding provider returned invalid JSON."
-        ) from exc
+            raise GeocodingProviderError(
+                "Geocoding provider returned an unsuccessful response."
+            ) from exc
+
+        except httpx.RequestError as exc:
+            if attempt < MAX_GEOCODING_ATTEMPTS:
+                time.sleep(RETRY_BACKOFF_SECONDS * attempt)
+                continue
+
+            raise GeocodingProviderError(
+                "Could not connect to the geocoding provider after retries."
+            ) from exc
+
+        except ValueError as exc:
+            raise GeocodingProviderError(
+                "Geocoding provider returned invalid JSON."
+            ) from exc
+
+        break
 
     try:
         features = data["features"]
 
         if not features:
-            raise GeocodingError("Station address could not be resolved.")
+            raise GeocodingError(
+                "Station address could not be resolved."
+            )
 
         longitude, latitude = features[0]["geometry"]["coordinates"]
         latitude = float(latitude)
@@ -116,6 +139,7 @@ def geocode_station_address(
 
 def geocode_location(location: str) -> Coordinates:
     """Resolve a US city or address into coordinates."""
+
     location = location.strip()
 
     if not location:
@@ -127,3 +151,4 @@ def geocode_location(location: str) -> Coordinates:
         state="",
         country="US",
     )
+    

@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from spotter_fuel_optimizer.services.geocoding_service import (
 
 
 CHECKPOINT_INTERVAL = 50
+GEOCODING_WORKERS = 8
 
 
 def station_to_record(
@@ -143,10 +145,27 @@ def refresh_existing_records(
     return refreshed_records
 
 
+def geocode_station(
+    station: FuelStation,
+) -> tuple[FuelStation, Coordinates | None, str | None]:
+    """Geocode one station and return a safe result for concurrent processing."""
+    try:
+        coordinates = geocode_station_address(
+            station.address,
+            station.city,
+            station.state,
+        )
+
+        return station, coordinates, None
+
+    except GeocodingError as exc:
+        return station, None, str(exc)
+
+
 class Command(BaseCommand):
     help = (
-        "Geocode fuel stations and generate a resumable "
-        "coordinate dataset."
+        "Geocode fuel stations using bounded concurrency and "
+        "generate a resumable coordinate dataset."
     )
 
     def handle(self, *args, **options):
@@ -177,59 +196,75 @@ class Command(BaseCommand):
             stations,
         )
 
+        pending_stations = [
+            station
+            for station in stations
+            if station.station_id not in existing_records
+        ]
+
         total = len(stations)
         already_geocoded = len(existing_records)
 
         self.stdout.write(
             f"Loaded {already_geocoded} existing geocoded stations."
         )
+        self.stdout.write(
+            f"Stations remaining: {len(pending_stations)}."
+        )
+        self.stdout.write(
+            f"Concurrent workers: {GEOCODING_WORKERS}."
+        )
 
         unresolved = []
         newly_geocoded = 0
         failed = 0
+        processed = 0
 
         try:
-            for index, station in enumerate(
-                stations,
-                start=1,
-            ):
-                if station.station_id in existing_records:
-                    continue
+            with ThreadPoolExecutor(
+                max_workers=GEOCODING_WORKERS
+            ) as executor:
+                for start in range(
+                    0,
+                    len(pending_stations),
+                    CHECKPOINT_INTERVAL,
+                ):
+                    batch = pending_stations[
+                        start:start + CHECKPOINT_INTERVAL
+                    ]
 
-                try:
-                    coordinates = geocode_station_address(
-                        station.address,
-                        station.city,
-                        station.state,
+                    results = executor.map(
+                        geocode_station,
+                        batch,
                     )
 
-                except GeocodingError as exc:
-                    failed += 1
+                    for station, coordinates, error in results:
+                        processed += 1
 
-                    unresolved.append(
-                        {
-                            "station_id": station.station_id,
-                            "reason": str(exc),
-                        }
-                    )
+                        if error:
+                            failed += 1
 
-                    self.stderr.write(
-                        f"Failed {station.station_id}: {exc}"
-                    )
+                            unresolved.append(
+                                {
+                                    "station_id": station.station_id,
+                                    "reason": error,
+                                }
+                            )
 
-                else:
-                    existing_records[station.station_id] = (
-                        station_to_record(
-                            station,
-                            coordinates,
-                        )
-                    )
+                            self.stderr.write(
+                                f"Failed {station.station_id}: {error}"
+                            )
 
-                    newly_geocoded += 1
+                        else:
+                            existing_records[station.station_id] = (
+                                station_to_record(
+                                    station,
+                                    coordinates,
+                                )
+                            )
 
-                processed = newly_geocoded + failed
+                            newly_geocoded += 1
 
-                if processed and processed % CHECKPOINT_INTERVAL == 0:
                     save_json_atomically(
                         output_path,
                         list(existing_records.values()),
@@ -237,12 +272,9 @@ class Command(BaseCommand):
 
                     self.stdout.write(
                         f"Checkpoint saved: "
-                        f"{len(existing_records)} stations geocoded."
-                    )
-
-                if index % 100 == 0 or index == total:
-                    self.stdout.write(
-                        f"Scanned {index}/{total} source stations."
+                        f"{len(existing_records)} stations geocoded. "
+                        f"Processed {processed}/{len(pending_stations)} "
+                        f"remaining stations."
                     )
 
         except KeyboardInterrupt:

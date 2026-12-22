@@ -76,9 +76,8 @@ GEOCODING_API_TOKEN = env(
 
 GEOCODING_API_TIMEOUT_SECONDS = env.int(
     "GEOCODING_API_TIMEOUT_SECONDS",
-    default=10,
+    default=20,
 )
-
 
 
 if not DEBUG:
