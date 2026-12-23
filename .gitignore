@@ -24,3 +24,4 @@ staticfiles/
 .idea/
 
 fuel_optimizer/data/fuel_stations_unresolved.json
+fuel_optimizer/data/fuel_stations_geocoded.json
