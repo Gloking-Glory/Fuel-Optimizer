@@ -223,7 +223,11 @@ Successful response:
 
 The endpoint returns HTTP `200 OK` when the application is responding.
 
-The health check verifies application availability. It does not verify that the geocoding provider, routing provider, or fuel station dataset is ready to process an optimization request.
+The health check verifies that the application is responding and that the configured geocoded fuel station dataset can be loaded and validated.
+
+It returns HTTP `200 OK` when both checks succeed, including the number of available station records.
+
+If the dataset is missing or invalid, it returns `503 Service Unavailable` with an unhealthy status.
 
 ### Fuel Optimization
 

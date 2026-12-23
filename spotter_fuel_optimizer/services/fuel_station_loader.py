@@ -57,10 +57,20 @@ def load_fuel_stations(file_path: str | Path) -> list[FuelStation]:
                     + ", ".join(sorted(missing_columns))
                 )
 
-            for row_number, row in enumerate(reader, start=2):
+            for row in reader:
                 station_id = (row.get("OPIS Truckstop ID") or "").strip()
 
                 if not station_id:
+                    continue
+
+                name = (row.get("Truckstop Name") or "").strip()
+                address = (row.get("Address") or "").strip()
+                city = (row.get("City") or "").strip()
+                state = (row.get("State") or "").strip()
+                rack_id = (row.get("Rack ID") or "").strip()
+
+                # Skip records without usable station location details.
+                if not all((name, address, city, state)):
                     continue
 
                 try:
@@ -75,20 +85,21 @@ def load_fuel_stations(file_path: str | Path) -> list[FuelStation]:
 
                 station = FuelStation(
                     station_id=station_id,
-                    name=(row.get("Truckstop Name") or "").strip(),
-                    address=(row.get("Address") or "").strip(),
-                    city=(row.get("City") or "").strip(),
-                    state=(row.get("State") or "").strip(),
-                    rack_id=(row.get("Rack ID") or "").strip(),
+                    name=name,
+                    address=address,
+                    city=city,
+                    state=state,
+                    rack_id=rack_id,
                     price_per_gallon=price,
                 )
 
-                # Keep one record per station ID.
-                # If duplicate IDs have different prices, keep the
-                # cheapest valid price while retaining station details.
                 existing = stations.get(station_id)
 
-                if existing is None or station.price_per_gallon < existing.price_per_gallon:
+                if (
+                    existing is None
+                    or station.price_per_gallon
+                    < existing.price_per_gallon
+                ):
                     stations[station_id] = station
 
     except UnicodeDecodeError as exc:

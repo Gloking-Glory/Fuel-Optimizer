@@ -1,4 +1,3 @@
-
 from django.conf import settings
 from rest_framework import status
 from rest_framework.response import Response
@@ -32,11 +31,35 @@ from spotter_fuel_optimizer.services.fuel_optimizer import (
 
 
 class HealthCheckAPIView(APIView):
+    authentication_classes = []
+    permission_classes = []
+
     def get(self, request):
+        try:
+            stations = load_geocoded_fuel_stations(
+                settings.FUEL_STATIONS_COORDINATES_FILE
+            )
+
+        except FuelStationDataError:
+            return Response(
+                {
+                    "status": "unhealthy",
+                    "service": "spotter-fuel-optimizer",
+                    "checks": {
+                        "station_dataset": "failed",
+                    },
+                },
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
         return Response(
             {
                 "status": "healthy",
                 "service": "spotter-fuel-optimizer",
+                "checks": {
+                    "station_dataset": "available",
+                },
+                "station_count": len(stations),
             },
             status=status.HTTP_200_OK,
         )

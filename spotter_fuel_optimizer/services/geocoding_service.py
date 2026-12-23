@@ -6,12 +6,12 @@ import httpx
 from django.conf import settings
 
 
-MAX_GEOCODING_ATTEMPTS = 3
-RETRY_BACKOFF_SECONDS = 1
+MAX_RETRIES = 3
+RETRY_BACKOFF_SECONDS = 1.0
 
 
 class GeocodingError(Exception):
-    """Raised when a geocoding request cannot be completed."""
+    """Raised when a station address cannot be geocoded."""
 
 
 class GeocodingProviderError(GeocodingError):
@@ -30,7 +30,7 @@ def geocode_station_address(
     state: str,
     country: str | None = None,
 ) -> Coordinates:
-    """Resolve a station address into coordinates with transient-error retries."""
+    """Resolve a fuel station address into coordinates."""
 
     station_details = (address, city, state)
 
@@ -43,6 +43,9 @@ def geocode_station_address(
         if part and part.strip()
     )
 
+    if not query:
+        raise GeocodingError("Station address is empty.")
+
     params = {
         "q": query,
         "access_token": settings.GEOCODING_API_TOKEN,
@@ -53,53 +56,54 @@ def geocode_station_address(
     if country:
         params["country"] = country
 
-    for attempt in range(1, MAX_GEOCODING_ATTEMPTS + 1):
+    data = None
+    last_error = None
+
+    for attempt in range(MAX_RETRIES):
         try:
             response = httpx.get(
                 f"{settings.GEOCODING_API_BASE_URL.rstrip('/')}/forward",
                 params=params,
                 timeout=settings.GEOCODING_API_TIMEOUT_SECONDS,
             )
+
             response.raise_for_status()
             data = response.json()
+            break
 
         except httpx.TimeoutException as exc:
-            if attempt < MAX_GEOCODING_ATTEMPTS:
-                time.sleep(RETRY_BACKOFF_SECONDS * attempt)
-                continue
+            last_error = exc
+            error_message = "Geocoding provider request timed out."
 
-            raise GeocodingProviderError(
-                "Geocoding provider request timed out after retries."
-            ) from exc
+        except httpx.RequestError as exc:
+            last_error = exc
+            error_message = "Could not connect to the geocoding provider."
 
         except httpx.HTTPStatusError as exc:
             status_code = exc.response.status_code
 
-            if (
-                status_code == 429 or 500 <= status_code <= 599
-            ) and attempt < MAX_GEOCODING_ATTEMPTS:
-                time.sleep(RETRY_BACKOFF_SECONDS * attempt)
-                continue
+            if status_code != 429 and not 500 <= status_code <= 599:
+                raise GeocodingProviderError(
+                    "Geocoding provider returned an unsuccessful response."
+                ) from exc
 
-            raise GeocodingProviderError(
+            last_error = exc
+            error_message = (
                 "Geocoding provider returned an unsuccessful response."
-            ) from exc
-
-        except httpx.RequestError as exc:
-            if attempt < MAX_GEOCODING_ATTEMPTS:
-                time.sleep(RETRY_BACKOFF_SECONDS * attempt)
-                continue
-
-            raise GeocodingProviderError(
-                "Could not connect to the geocoding provider after retries."
-            ) from exc
+            )
 
         except ValueError as exc:
             raise GeocodingProviderError(
                 "Geocoding provider returned invalid JSON."
             ) from exc
 
-        break
+        if attempt < MAX_RETRIES - 1:
+            time.sleep(
+                RETRY_BACKOFF_SECONDS * (2 ** attempt)
+            )
+
+    else:
+        raise GeocodingProviderError(error_message) from last_error
 
     try:
         features = data["features"]
@@ -110,6 +114,7 @@ def geocode_station_address(
             )
 
         longitude, latitude = features[0]["geometry"]["coordinates"]
+
         latitude = float(latitude)
         longitude = float(longitude)
 
@@ -151,4 +156,3 @@ def geocode_location(location: str) -> Coordinates:
         state="",
         country="US",
     )
-    
