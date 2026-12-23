@@ -104,44 +104,26 @@ This is a public routing service. Availability, response times, and routing resu
 
 ## Fuel Station Data
 
-The project uses a fuel station dataset containing station details and retail fuel prices.
+The application uses the fuel price dataset supplied with the assessment.
 
-The original CSV dataset is located at:
+Fuel station prices and geographic coordinates are required for route
+matching and fuel stop optimization.
 
-`fuel_optimizer/data/fuel_stations.csv`
+The source CSV contains station names, addresses, cities, states, and prices.
+The runtime station dataset must additionally contain latitude and longitude.
 
-The CSV contains the following required columns:
+The application does not geocode the entire station dataset during API
+requests. Station coordinates must come from a separately sourced dataset
+whose license permits the intended storage and use.
 
-- `OPIS Truckstop ID`
-- `Truckstop Name`
-- `Address`
-- `City`
-- `State`
-- `Rack ID`
-- `Retail Price`
+The runtime dataset is configured through
+`FUEL_STATIONS_COORDINATES_FILE`.
 
-The station loader validates the dataset, skips records with missing station IDs or invalid prices, and retains one record per station ID.
+If the dataset is missing or invalid, the API returns
+`503 Service Unavailable`.
 
-When duplicate station IDs have different valid prices, the loader retains the cheapest valid price while preserving the station details.
-
-### Geocoded Station Dataset
-
-The fuel optimization API uses a separate pre-geocoded station dataset:
-
-`fuel_optimizer/data/fuel_stations_geocoded.json`
-
-This dataset contains fuel station details together with geographic coordinates.
-
-The optimization API loads this dataset to match fuel stations to the calculated route. It does not geocode every station during an optimization request.
-
-The CSV and JSON files serve different purposes:
-
-- `FUEL_STATIONS_FILE` points to the original CSV source dataset.
-- `FUEL_STATIONS_COORDINATES_FILE` points to the generated JSON dataset used by the optimization API.
-
-The CSV does not contain the geographic coordinates required for route matching. The JSON dataset must be generated and available before the fuel optimization endpoint can successfully process requests.
-
-If the runtime dataset is missing or invalid, the API returns `503 Service Unavailable`.
+The project does not include Mapbox-generated temporary geocoding results
+in source control or distribute them as a permanent dataset.
 
 ## Station Data Preprocessing
 
@@ -150,10 +132,6 @@ The project includes a Django management command that geocodes the fuel station 
 ### Run Preprocessing
 
 From the project root:
-
-```powershell
-python manage.py preprocess_fuel_stations
-```
 
 The command:
 
@@ -401,17 +379,7 @@ Replace the placeholder secret and Mapbox token with valid local values.
 
 Do not commit `.env` files or real API credentials to source control.
 
-### 5. Generate the Geocoded Station Dataset
-
-```powershell
-python manage.py preprocess_fuel_stations
-```
-
-This command generates the station coordinate dataset required by the optimization API.
-
-It may take time to complete because it relies on external geocoding requests.
-
-### 6. Start the Development Server
+### 5. Start the Development Server
 
 ```bash
 python manage.py runserver
