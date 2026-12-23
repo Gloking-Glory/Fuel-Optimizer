@@ -45,12 +45,12 @@ ROUTING_API_TIMEOUT_SECONDS = env.int(
 
 FUEL_STATIONS_FILE = env(
     "FUEL_STATIONS_FILE",
-    default=str(BASE_DIR / "data" / "fuel_stations.csv"),
+    default=str(BASE_DIR / "fuel_optimizer" / "data" / "fuel_stations.csv"),
 )
 
 FUEL_STATIONS_COORDINATES_FILE = env(
     "FUEL_STATIONS_COORDINATES_FILE",
-    default=str(BASE_DIR / "data" / "fuel_stations_geocoded.json"),
+    default=str(BASE_DIR / "fuel_optimizer" / "data" / "fuel_stations_geocoded.json"),
 )
 
 FUEL_TANK_CAPACITY_GALLONS = env("FUEL_TANK_CAPACITY_GALLONS", default=50)
@@ -76,9 +76,8 @@ GEOCODING_API_TOKEN = env(
 
 GEOCODING_API_TIMEOUT_SECONDS = env.int(
     "GEOCODING_API_TIMEOUT_SECONDS",
-    default=10,
+    default=20,
 )
-
 
 
 if not DEBUG:

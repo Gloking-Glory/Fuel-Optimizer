@@ -1,8 +1,13 @@
 from dataclasses import dataclass
 import math
+import time
 
 import httpx
 from django.conf import settings
+
+
+MAX_RETRIES = 3
+RETRY_BACKOFF_SECONDS = 1.0
 
 
 class GeocodingError(Exception):
@@ -34,59 +39,82 @@ def geocode_station_address(
 
     query = ", ".join(
         part.strip()
-        for part in (*station_details,  "USA")
+        for part in (*station_details, "USA")
         if part and part.strip()
     )
 
     if not query:
         raise GeocodingError("Station address is empty.")
 
-    try:
-        params = {
-            "q": query,
-            "access_token": settings.GEOCODING_API_TOKEN,
-            "limit": 1,
-            "autocomplete": "false",
-        }
+    params = {
+        "q": query,
+        "access_token": settings.GEOCODING_API_TOKEN,
+        "limit": 1,
+        "autocomplete": "false",
+    }
 
-        if country:
-            params["country"] = country
+    if country:
+        params["country"] = country
 
-        response = httpx.get(
-            f"{settings.GEOCODING_API_BASE_URL.rstrip('/')}/forward",
-            params=params,
-            timeout=settings.GEOCODING_API_TIMEOUT_SECONDS,
-        )
-        response.raise_for_status()
-        data = response.json()
+    data = None
+    last_error = None
 
-    except httpx.TimeoutException as exc:
-        raise GeocodingProviderError(
-            "Geocoding provider request timed out."
-        ) from exc
+    for attempt in range(MAX_RETRIES):
+        try:
+            response = httpx.get(
+                f"{settings.GEOCODING_API_BASE_URL.rstrip('/')}/forward",
+                params=params,
+                timeout=settings.GEOCODING_API_TIMEOUT_SECONDS,
+            )
 
-    except httpx.HTTPStatusError as exc:
-        raise GeocodingProviderError(
-            "Geocoding provider returned an unsuccessful response."
-        ) from exc
+            response.raise_for_status()
+            data = response.json()
+            break
 
-    except httpx.RequestError as exc:
-        raise GeocodingProviderError(
-            "Could not connect to the geocoding provider."
-        ) from exc
+        except httpx.TimeoutException as exc:
+            last_error = exc
+            error_message = "Geocoding provider request timed out."
 
-    except ValueError as exc:
-        raise GeocodingProviderError(
-            "Geocoding provider returned invalid JSON."
-        ) from exc
+        except httpx.RequestError as exc:
+            last_error = exc
+            error_message = "Could not connect to the geocoding provider."
+
+        except httpx.HTTPStatusError as exc:
+            status_code = exc.response.status_code
+
+            if status_code != 429 and not 500 <= status_code <= 599:
+                raise GeocodingProviderError(
+                    "Geocoding provider returned an unsuccessful response."
+                ) from exc
+
+            last_error = exc
+            error_message = (
+                "Geocoding provider returned an unsuccessful response."
+            )
+
+        except ValueError as exc:
+            raise GeocodingProviderError(
+                "Geocoding provider returned invalid JSON."
+            ) from exc
+
+        if attempt < MAX_RETRIES - 1:
+            time.sleep(
+                RETRY_BACKOFF_SECONDS * (2 ** attempt)
+            )
+
+    else:
+        raise GeocodingProviderError(error_message) from last_error
 
     try:
         features = data["features"]
 
         if not features:
-            raise GeocodingError("Station address could not be resolved.")
+            raise GeocodingError(
+                "Station address could not be resolved."
+            )
 
         longitude, latitude = features[0]["geometry"]["coordinates"]
+
         latitude = float(latitude)
         longitude = float(longitude)
 
@@ -116,6 +144,7 @@ def geocode_station_address(
 
 def geocode_location(location: str) -> Coordinates:
     """Resolve a US city or address into coordinates."""
+
     location = location.strip()
 
     if not location:

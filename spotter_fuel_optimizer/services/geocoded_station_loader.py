@@ -1,6 +1,7 @@
 import json
+import math
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from spotter_fuel_optimizer.services.fuel_station_loader import (
@@ -29,60 +30,85 @@ def load_geocoded_fuel_stations(
         )
 
     try:
-        records = json.loads(
-            path.read_text(encoding="utf-8")
-        )
-
-    except (OSError, json.JSONDecodeError) as exc:
+        records = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise FuelStationDataError(
             "Could not read geocoded station dataset."
         ) from exc
 
-    if not isinstance(records, list):
+    if not isinstance(records, list) or not records:
         raise FuelStationDataError(
-            "Geocoded station dataset must contain a list."
+            "Geocoded station dataset must contain a non-empty list."
         )
 
     stations = []
+    station_ids = set()
 
-    for record in records:
-        try:
-            station = FuelStation(
-                station_id=str(record["station_id"]),
-                name=str(record["name"]),
-                address=str(record["address"]),
-                city=str(record["city"]),
-                state=str(record["state"]),
-                rack_id=str(record["rack_id"]),
-                price_per_gallon=Decimal(
-                    str(record["price_per_gallon"])
-                ),
-            )
-
-            coordinates = Coordinates(
-                latitude=float(record["latitude"]),
-                longitude=float(record["longitude"]),
-            )
-
-        except (KeyError, TypeError, ValueError) as exc:
+    for index, record in enumerate(records):
+        if not isinstance(record, dict):
             raise FuelStationDataError(
-                "Geocoded dataset contains an invalid record."
+                f"Invalid geocoded station record at index {index}."
+            )
+
+        try:
+            station_id = str(record["station_id"]).strip()
+            name = str(record["name"]).strip()
+            address = str(record["address"]).strip()
+            city = str(record["city"]).strip()
+            state = str(record["state"]).strip()
+            rack_id = str(record["rack_id"]).strip()
+
+            price = Decimal(str(record["price_per_gallon"]))
+            latitude = float(record["latitude"])
+            longitude = float(record["longitude"])
+
+        except (KeyError, TypeError, ValueError, InvalidOperation) as exc:
+            raise FuelStationDataError(
+                f"Invalid geocoded station record at index {index}."
             ) from exc
 
+        if not all((station_id, name, address, city, state)):
+            raise FuelStationDataError(
+                f"Missing required station data at index {index}."
+            )
+
+        if station_id in station_ids:
+            raise FuelStationDataError(
+                f"Duplicate station ID: {station_id}."
+            )
+
+        if not price.is_finite() or price <= 0:
+            raise FuelStationDataError(
+                f"Invalid fuel price for station {station_id}."
+            )
+
         if (
-            not coordinates.latitude >= -90
-            or not coordinates.latitude <= 90
-            or not coordinates.longitude >= -180
-            or not coordinates.longitude <= 180
+            not math.isfinite(latitude)
+            or not math.isfinite(longitude)
+            or not -90 <= latitude <= 90
+            or not -180 <= longitude <= 180
         ):
             raise FuelStationDataError(
-                f"Invalid coordinates for station {station.station_id}."
+                f"Invalid coordinates for station {station_id}."
             )
+
+        station_ids.add(station_id)
 
         stations.append(
             GeocodedFuelStation(
-                station=station,
-                coordinates=coordinates,
+                station=FuelStation(
+                    station_id=station_id,
+                    name=name,
+                    address=address,
+                    city=city,
+                    state=state,
+                    rack_id=rack_id,
+                    price_per_gallon=price,
+                ),
+                coordinates=Coordinates(
+                    latitude=latitude,
+                    longitude=longitude,
+                ),
             )
         )
 

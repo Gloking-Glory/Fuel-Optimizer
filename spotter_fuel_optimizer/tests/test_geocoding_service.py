@@ -6,6 +6,7 @@ from django.test import override_settings
 from spotter_fuel_optimizer.services.geocoding_service import (
     Coordinates,
     GeocodingError,
+    GeocodingProviderError,
     geocode_location,
     geocode_station_address,
 )
@@ -179,3 +180,138 @@ def test_geocodes_user_location_with_us_country_filter(
     assert route.calls[0].request.url.params["q"] == (
         "Dallas, TX, USA"
     )
+
+
+@respx.mock
+def test_retries_timeout_then_succeeds(
+    geocoding_settings,
+    geocoding_payload,
+    monkeypatch,
+):
+    from spotter_fuel_optimizer.services import geocoding_service
+
+    monkeypatch.setattr(
+        geocoding_service.time,
+        "sleep",
+        lambda _: None,
+    )
+
+    route = respx.get(
+        f"{BASE_URL}/forward"
+    ).mock(
+        side_effect=[
+            httpx.TimeoutException("Request timed out"),
+            httpx.Response(
+                200,
+                json=geocoding_payload,
+            ),
+        ]
+    )
+
+    result = geocode_station_address(
+        "123 Main Street",
+        "Austin",
+        "TX",
+    )
+
+    assert result == Coordinates(
+        latitude=30.2672,
+        longitude=-97.7431,
+    )
+
+    assert route.call_count == 2
+
+
+@respx.mock
+def test_retries_server_error_then_succeeds(
+    geocoding_settings,
+    geocoding_payload,
+    monkeypatch,
+):
+    from spotter_fuel_optimizer.services import geocoding_service
+
+    monkeypatch.setattr(
+        geocoding_service.time,
+        "sleep",
+        lambda _: None,
+    )
+
+    route = respx.get(
+        f"{BASE_URL}/forward"
+    ).mock(
+        side_effect=[
+            httpx.Response(503),
+            httpx.Response(
+                200,
+                json=geocoding_payload,
+            ),
+        ]
+    )
+
+    result = geocode_station_address(
+        "123 Main Street",
+        "Austin",
+        "TX",
+    )
+
+    assert result == Coordinates(
+        latitude=30.2672,
+        longitude=-97.7431,
+    )
+
+    assert route.call_count == 2
+
+
+@respx.mock
+def test_retries_exhausted_raise_provider_error(
+    geocoding_settings,
+    monkeypatch,
+):
+    from spotter_fuel_optimizer.services import geocoding_service
+
+    monkeypatch.setattr(
+        geocoding_service.time,
+        "sleep",
+        lambda _: None,
+    )
+
+    route = respx.get(
+        f"{BASE_URL}/forward"
+    ).mock(
+        return_value=httpx.Response(503)
+    )
+
+    with pytest.raises(
+        GeocodingProviderError,
+        match="unsuccessful response",
+    ):
+        geocode_station_address(
+            "123 Main Street",
+            "Austin",
+            "TX",
+        )
+
+    assert route.call_count == 3
+
+
+@respx.mock
+def test_client_error_is_not_retried(
+    geocoding_settings,
+):
+    route = respx.get(
+        f"{BASE_URL}/forward"
+    ).mock(
+        return_value=httpx.Response(400)
+    )
+
+    with pytest.raises(
+        GeocodingProviderError,
+        match="unsuccessful response",
+    ):
+        geocode_station_address(
+            "123 Main Street",
+            "Austin",
+            "TX",
+        )
+
+    assert route.call_count == 1
