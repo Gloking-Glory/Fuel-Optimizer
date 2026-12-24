@@ -88,28 +88,6 @@
     "longitude": -71.755648496889
   },
   {
-    "station_id": "1210",
-    "name": "ROADHAWK TRAVEL CENTER",
-    "address": "I-94, EXIT 56 & SR-51",
-    "city": "Paw Paw",
-    "state": "MI",
-    "rack_id": "465",
-    "price_per_gallon": "3.599",
-    "latitude": 42.099527992974,
-    "longitude": -86.089073975643
-  },
-  {
-    "station_id": "1210",
-    "name": "ROADHAWK TRAVEL CENTER",
-    "address": "I-94, EXIT 56 & SR-51",
-    "city": "Paw Paw",
-    "state": "MI",
-    "rack_id": "465",
-    "price_per_gallon": "3.559",
-    "latitude": 42.099527992974,
-    "longitude": -86.089073975643
-  },
-  {
     "station_id": "1225",
     "name": "AYERCO #35",
     "address": "US-61 & US-61 BUS",
@@ -242,28 +220,6 @@
     "longitude": -94.349469819862
   },
   {
-    "station_id": "1873",
-    "name": "JDS TRUCKSTOP",
-    "address": "US-12 & US-31, EXIT 3",
-    "city": "Niles",
-    "state": "MI",
-    "rack_id": "465",
-    "price_per_gallon": "3.749",
-    "latitude": 41.805383982387,
-    "longitude": -86.328798961691
-  },
-  {
-    "station_id": "1873",
-    "name": "JDS TRUCKSTOP",
-    "address": "US-12 & US-31, EXIT 3",
-    "city": "Niles",
-    "state": "MI",
-    "rack_id": "465",
-    "price_per_gallon": "3.849",
-    "latitude": 41.805383982387,
-    "longitude": -86.328798961691
-  },
-  {
     "station_id": "1930",
     "name": "CASEYS #3058",
     "address": "I-35, EXIT 19 & US-160 E",
@@ -308,28 +264,6 @@
     "longitude": -84.580130981065
   },
   {
-    "station_id": "2640",
-    "name": "LITTLE NASHVILLE",
-    "address": "I-64, EXIT 50 & SR-127",
-    "city": "Nashville",
-    "state": "IL",
-    "rack_id": "540",
-    "price_per_gallon": "3.399",
-    "latitude": 38.215091057929,
-    "longitude": -89.380017408956
-  },
-  {
-    "station_id": "2640",
-    "name": "LITTLE NASHVILLE",
-    "address": "I-64, EXIT 50 & SR-127",
-    "city": "Nashville",
-    "state": "IL",
-    "rack_id": "540",
-    "price_per_gallon": "3.299",
-    "latitude": 38.215091057929,
-    "longitude": -89.380017408956
-  },
-  {
     "station_id": "2756",
     "name": "PAR MAR FOOD STORE #89",
     "address": "I-77/SR-2, EXIT 170 & SR-14 E",
@@ -352,28 +286,6 @@
     "longitude": -105.077406965669
   },
   {
-    "station_id": "2772",
-    "name": "PILOT TRAVEL CENTERS #29",
-    "address": "I- 80, EXIT 144; I-69, EXIT 357",
-    "city": "Fremont",
-    "state": "IN",
-    "rack_id": "465",
-    "price_per_gallon": "3.899",
-    "latitude": 41.72397396157,
-    "longitude": -85.000440213911
-  },
-  {
-    "station_id": "2772",
-    "name": "PILOT TRAVEL CENTER #29",
-    "address": "I- 80, EXIT 144; I-69, EXIT 357",
-    "city": "Fremont",
-    "state": "IN",
-    "rack_id": "465",
-    "price_per_gallon": "3.899",
-    "latitude": 41.72397396157,
-    "longitude": -85.000440213911
-  },
-  {
     "station_id": "2862",
     "name": "TA TALLULAH TRAVEL CENTER",
     "address": "I-20, EXIT 171 & US-65",
@@ -383,28 +295,6 @@
     "price_per_gallon": "3.209",
     "latitude": 32.407115986585,
     "longitude": -91.187596430767
-  },
-  {
-    "station_id": "2883",
-    "name": "PILOT TRAVEL CENTER #293",
-    "address": "I-75, EXIT 341 & CR-484",
-    "city": "Ocala",
-    "state": "FL",
-    "rack_id": "140",
-    "price_per_gallon": "3.41233333",
-    "latitude": 29.025606664176,
-    "longitude": -82.144626181106
-  },
-  {
-    "station_id": "2883",
-    "name": "PILOT TRAVEL CENTERS #293",
-    "address": "I-75, EXIT 341 & CR-484",
-    "city": "Ocala",
-    "state": "FL",
-    "rack_id": "140",
-    "price_per_gallon": "3.359",
-    "latitude": 29.025606664176,
-    "longitude": -82.144626181106
   },
   {
     "station_id": "3064",
@@ -438,28 +328,6 @@
     "price_per_gallon": "3.65733333",
     "latitude": 41.449528014738,
     "longitude": -85.844225978257
-  },
-  {
-    "station_id": "3221",
-    "name": "Pilot #1440",
-    "address": "US-67, EXIT 55 & US-64/US-167 & SR-367",
-    "city": "Bald Knob",
-    "state": "AR",
-    "rack_id": "695",
-    "price_per_gallon": "3.399",
-    "latitude": 35.32149900415,
-    "longitude": -91.561264011802
-  },
-  {
-    "station_id": "3221",
-    "name": "Southern Travel Plaza",
-    "address": "US-67, EXIT 55 & US-64/US-167 & SR-367",
-    "city": "Bald Knob",
-    "state": "AR",
-    "rack_id": "695",
-    "price_per_gallon": "3.391",
-    "latitude": 35.32149900415,
-    "longitude": -91.561264011802
   },
   {
     "station_id": "3316",
@@ -625,94 +493,6 @@
     "price_per_gallon": "3.099",
     "latitude": 43.97903491624,
     "longitude": -96.814358981099
-  },
-  {
-    "station_id": "4563",
-    "name": "PILOT TRAVEL CENTERS #299",
-    "address": "I-55/I-74/US-51, EXIT 160 & US-150/SR-9",
-    "city": "Bloomington",
-    "state": "IL",
-    "rack_id": "280",
-    "price_per_gallon": "3.599",
-    "latitude": 40.47940644022,
-    "longitude": -88.984645134472
-  },
-  {
-    "station_id": "4563",
-    "name": "PILOT TRAVEL CENTERS #299",
-    "address": "I-55/I-74/US-51, EXIT 160 & US-150/SR-9",
-    "city": "Bloomington",
-    "state": "IL",
-    "rack_id": "280",
-    "price_per_gallon": "3.399",
-    "latitude": 40.47940644022,
-    "longitude": -88.984645134472
-  },
-  {
-    "station_id": "4563",
-    "name": "PILOT TRAVEL CENTER #299",
-    "address": "I-55/I-74/US-51, EXIT 160 & US-150/SR-9",
-    "city": "Bloomington",
-    "state": "IL",
-    "rack_id": "280",
-    "price_per_gallon": "3.399",
-    "latitude": 40.47940644022,
-    "longitude": -88.984645134472
-  },
-  {
-    "station_id": "4563",
-    "name": "PILOT TRAVEL CENTERS #299",
-    "address": "I-55/I-74/US-51, EXIT 160 & US-150/SR-9",
-    "city": "Bloomington",
-    "state": "IL",
-    "rack_id": "280",
-    "price_per_gallon": "3.499",
-    "latitude": 40.47940644022,
-    "longitude": -88.984645134472
-  },
-  {
-    "station_id": "4563",
-    "name": "PILOT TRAVEL CENTER #299",
-    "address": "I-55/I-74/US-51, EXIT 160 & US-150/SR-9",
-    "city": "Bloomington",
-    "state": "IL",
-    "rack_id": "280",
-    "price_per_gallon": "3.499",
-    "latitude": 40.47940644022,
-    "longitude": -88.984645134472
-  },
-  {
-    "station_id": "4563",
-    "name": "PILOT TRAVEL CENTER #299",
-    "address": "I-55/I-74/US-51, EXIT 160 & US-150/SR-9",
-    "city": "Bloomington",
-    "state": "IL",
-    "rack_id": "280",
-    "price_per_gallon": "3.599",
-    "latitude": 40.47940644022,
-    "longitude": -88.984645134472
-  },
-  {
-    "station_id": "4642",
-    "name": "MARSHAL JUNCTION",
-    "address": "I-70, EXIT 147 & SR-1",
-    "city": "Marshall",
-    "state": "IL",
-    "rack_id": "510",
-    "price_per_gallon": "3.199",
-    "latitude": 39.478665661788,
-    "longitude": -87.681923729713
-  },
-  {
-    "station_id": "4642",
-    "name": "MARSHAL JUNCTION",
-    "address": "I-70, EXIT 147 & SR-1",
-    "city": "Marshall",
-    "state": "IL",
-    "rack_id": "510",
-    "price_per_gallon": "3.399",
-    "latitude": 39.478665661788,
-    "longitude": -87.681923729713
   },
   {
     "station_id": "4837",
@@ -957,28 +737,6 @@
     "longitude": -82.000990800243
   },
   {
-    "station_id": "6986",
-    "name": "LOVES TRAVEL STOP #448",
-    "address": "I-5, EXIT 136B, SR-509",
-    "city": "Tacoma",
-    "state": "WA",
-    "rack_id": "977",
-    "price_per_gallon": "4.589",
-    "latitude": 47.243584272307,
-    "longitude": -122.432669973984
-  },
-  {
-    "station_id": "6986",
-    "name": "LOVES TRAVEL STOPS #448",
-    "address": "I-5, EXIT 136B, SR-509",
-    "city": "Tacoma",
-    "state": "WA",
-    "rack_id": "977",
-    "price_per_gallon": "4.589",
-    "latitude": 47.243584272307,
-    "longitude": -122.432669973984
-  },
-  {
     "station_id": "7078",
     "name": "TA DENMARK TRAVEL CENTER",
     "address": "I-40 & SR-138, EXIT 68",
@@ -999,28 +757,6 @@
     "price_per_gallon": "3.114",
     "latitude": 45.459470007668,
     "longitude": -98.51544003781
-  },
-  {
-    "station_id": "7220",
-    "name": "CUMBERLAND FARMS #001662",
-    "address": "US-9W/SR-32",
-    "city": "Glenmont",
-    "state": "NY",
-    "rack_id": "12",
-    "price_per_gallon": "3.799",
-    "latitude": 42.623308127416,
-    "longitude": -73.777061129571
-  },
-  {
-    "station_id": "7220",
-    "name": "CUMBERLAND FARMS #001662",
-    "address": "US-9W/SR-32",
-    "city": "Glenmont",
-    "state": "NY",
-    "rack_id": "12",
-    "price_per_gallon": "3.749",
-    "latitude": 42.623308127416,
-    "longitude": -73.777061129571
   },
   {
     "station_id": "7269",
@@ -1298,28 +1034,6 @@
     "longitude": -88.629871898293
   },
   {
-    "station_id": "52458",
-    "name": "PILOT TRAVEL CENTERS #332",
-    "address": "I-40, EXIT 161 & SR-391",
-    "city": "North Little Rock",
-    "state": "AR",
-    "rack_id": "695",
-    "price_per_gallon": "3.239",
-    "latitude": 34.746904549796,
-    "longitude": -92.127266455358
-  },
-  {
-    "station_id": "52458",
-    "name": "PILOT TRAVEL CENTER #332",
-    "address": "I-40, EXIT 161 & SR-391",
-    "city": "North Little Rock",
-    "state": "AR",
-    "rack_id": "695",
-    "price_per_gallon": "3.237",
-    "latitude": 34.746904549796,
-    "longitude": -92.127266455358
-  },
-  {
     "station_id": "52557",
     "name": "SPRINT MART #40",
     "address": "US-72 & SR-247",
@@ -1375,28 +1089,6 @@
     "longitude": -88.182920487207
   },
   {
-    "station_id": "52683",
-    "name": "PILOT TRAVEL CENTER #145",
-    "address": "I-40/US-71/US-62, EXIT 72 AND US-412",
-    "city": "Springdale",
-    "state": "AR",
-    "rack_id": "416",
-    "price_per_gallon": "3.463",
-    "latitude": 36.067526985287,
-    "longitude": -90.580737041087
-  },
-  {
-    "station_id": "52683",
-    "name": "PILOT TRAVEL CENTERS #145",
-    "address": "I-40/US-71/US-62, EXIT 72 AND US-412",
-    "city": "Springdale",
-    "state": "AR",
-    "rack_id": "416",
-    "price_per_gallon": "3.459",
-    "latitude": 36.067526985287,
-    "longitude": -90.580737041087
-  },
-  {
     "station_id": "52685",
     "name": "LOVES TRAVEL STOP #275",
     "address": "I-40/US-63, EXIT 233 & SR-261",
@@ -1417,39 +1109,6 @@
     "price_per_gallon": "3.399",
     "latitude": 32.665317949568,
     "longitude": -86.930892491514
-  },
-  {
-    "station_id": "60442",
-    "name": "Circle K #4706716",
-    "address": "SR-71 & SR-47",
-    "city": "Yorkville",
-    "state": "IL",
-    "rack_id": "290",
-    "price_per_gallon": "3.799",
-    "latitude": 41.619409983721,
-    "longitude": -88.447859986294
-  },
-  {
-    "station_id": "60442",
-    "name": "Circle K #4706716",
-    "address": "SR-71 & SR-47",
-    "city": "Yorkville",
-    "state": "IL",
-    "rack_id": "290",
-    "price_per_gallon": "3.499",
-    "latitude": 41.619409983721,
-    "longitude": -88.447859986294
-  },
-  {
-    "station_id": "60442",
-    "name": "Circle K #4706716",
-    "address": "SR-71 & SR-47",
-    "city": "Yorkville",
-    "state": "IL",
-    "rack_id": "290",
-    "price_per_gallon": "3.599",
-    "latitude": 41.619409983721,
-    "longitude": -88.447859986294
   },
   {
     "station_id": "60539",
@@ -1694,28 +1353,6 @@
     "longitude": -82.807303001719
   },
   {
-    "station_id": "63603",
-    "name": "LOVES TRAVEL STOP #290",
-    "address": "US-59/US-69/S LOOP 287 & FM-841",
-    "city": "Lufkin",
-    "state": "TX",
-    "rack_id": "610",
-    "price_per_gallon": "3.649",
-    "latitude": 31.298945991109,
-    "longitude": -94.658193006434
-  },
-  {
-    "station_id": "63603",
-    "name": "LOVES TRAVEL STOPS #290",
-    "address": "US-59/US-69/S LOOP 287 & FM-841",
-    "city": "Lufkin",
-    "state": "TX",
-    "rack_id": "610",
-    "price_per_gallon": "3.649",
-    "latitude": 31.298945991109,
-    "longitude": -94.658193006434
-  },
-  {
     "station_id": "63605",
     "name": "FLYING J TRAVEL PLAZA #663",
     "address": "I-64, EXIT 43 & SR-395",
@@ -1791,28 +1428,6 @@
     "price_per_gallon": "3.599",
     "latitude": 33.26887878838,
     "longitude": -93.256681701342
-  },
-  {
-    "station_id": "63964",
-    "name": "LOVES TRAVEL STOPS #242",
-    "address": "I-35 & FISHER RD, EXIT 144",
-    "city": "Von Ormy",
-    "state": "TX",
-    "rack_id": "740",
-    "price_per_gallon": "3.249",
-    "latitude": 29.309637010434,
-    "longitude": -98.615769964208
-  },
-  {
-    "station_id": "63964",
-    "name": "LOVES TRAVEL STOP #242",
-    "address": "I-35 & FISHER RD, EXIT 144",
-    "city": "Von Ormy",
-    "state": "TX",
-    "rack_id": "740",
-    "price_per_gallon": "3.167",
-    "latitude": 29.309637010434,
-    "longitude": -98.615769964208
   },
   {
     "station_id": "64001",
@@ -2321,61 +1936,6 @@
     "longitude": -85.821382009657
   },
   {
-    "station_id": "65880",
-    "name": "MR FUEL DBA ONE9 #1245",
-    "address": "I-55, EXIT 52 & SR-16",
-    "city": "Litchfield",
-    "state": "IL",
-    "rack_id": "574",
-    "price_per_gallon": "3.199",
-    "latitude": 39.175228728055,
-    "longitude": -89.676134680191
-  },
-  {
-    "station_id": "65880",
-    "name": "ONE9 MR FUEL #1245",
-    "address": "I-55, EXIT 52 & SR-16",
-    "city": "Litchfield",
-    "state": "IL",
-    "rack_id": "574",
-    "price_per_gallon": "3.239",
-    "latitude": 39.175228728055,
-    "longitude": -89.676134680191
-  },
-  {
-    "station_id": "65880",
-    "name": "ONE9 MR FUEL #1245",
-    "address": "I-55, EXIT 52 & SR-16",
-    "city": "Litchfield",
-    "state": "IL",
-    "rack_id": "574",
-    "price_per_gallon": "3.299",
-    "latitude": 39.175228728055,
-    "longitude": -89.676134680191
-  },
-  {
-    "station_id": "65880",
-    "name": "ONE9 MR FUEL #1245",
-    "address": "I-55, EXIT 52 & SR-16",
-    "city": "Litchfield",
-    "state": "IL",
-    "rack_id": "574",
-    "price_per_gallon": "3.199",
-    "latitude": 39.175228728055,
-    "longitude": -89.676134680191
-  },
-  {
-    "station_id": "65880",
-    "name": "MR FUEL DBA ONE9 #1245",
-    "address": "I-55, EXIT 52 & SR-16",
-    "city": "Litchfield",
-    "state": "IL",
-    "rack_id": "574",
-    "price_per_gallon": "3.299",
-    "latitude": 39.175228728055,
-    "longitude": -89.676134680191
-  },
-  {
     "station_id": "65917",
     "name": "CUMBERLAND CORNER MART",
     "address": "SR-90 & US-127",
@@ -2640,28 +2200,6 @@
     "longitude": -84.491374401025
   },
   {
-    "station_id": "66799",
-    "name": "ONE9 #1403",
-    "address": "I-75/SR-93, EXIT 451 & US-129",
-    "city": "Jasper",
-    "state": "FL",
-    "rack_id": "10",
-    "price_per_gallon": "3.259",
-    "latitude": 30.518546759915,
-    "longitude": -82.950292324324
-  },
-  {
-    "station_id": "66799",
-    "name": "SHELL DBA ONE9 #1403",
-    "address": "I-75/SR-93, EXIT 451 & US-129",
-    "city": "Jasper",
-    "state": "FL",
-    "rack_id": "10",
-    "price_per_gallon": "3.244",
-    "latitude": 30.518546759915,
-    "longitude": -82.950292324324
-  },
-  {
     "station_id": "66816",
     "name": "CIRCLE K #4707082",
     "address": "I-95, EXIT 132 & SR-139",
@@ -2704,50 +2242,6 @@
     "price_per_gallon": "3.269",
     "latitude": 37.972024056648,
     "longitude": -97.9376035036
-  },
-  {
-    "station_id": "66918",
-    "name": "MINIT MART #647",
-    "address": "I-39, EXIT 35 & SR-17",
-    "city": "Wenona",
-    "state": "IL",
-    "rack_id": "280",
-    "price_per_gallon": "3.549",
-    "latitude": 41.057645134246,
-    "longitude": -89.020259505651
-  },
-  {
-    "station_id": "66918",
-    "name": "MINIT MART #647",
-    "address": "I-39, EXIT 35 & SR-17",
-    "city": "Wenona",
-    "state": "IL",
-    "rack_id": "280",
-    "price_per_gallon": "3.499",
-    "latitude": 41.057645134246,
-    "longitude": -89.020259505651
-  },
-  {
-    "station_id": "66932",
-    "name": "CIRCLE K #4701444",
-    "address": "US-34 & SR-164",
-    "city": "Monmouth",
-    "state": "IL",
-    "rack_id": "345",
-    "price_per_gallon": "3.449",
-    "latitude": 40.915924990632,
-    "longitude": -90.780309583611
-  },
-  {
-    "station_id": "66932",
-    "name": "CIRCLE K #4701444",
-    "address": "US-34 & SR-164",
-    "city": "Monmouth",
-    "state": "IL",
-    "rack_id": "345",
-    "price_per_gallon": "3.399",
-    "latitude": 40.915924990632,
-    "longitude": -90.780309583611
   },
   {
     "station_id": "66961",
@@ -2825,28 +2319,6 @@
     "price_per_gallon": "3.089",
     "latitude": 33.807441981071,
     "longitude": -79.018498017915
-  },
-  {
-    "station_id": "67114",
-    "name": "SPEEDWAY #1415",
-    "address": "I-57, EXIT 306 & US-45/US-52",
-    "city": "Kankakee",
-    "state": "IL",
-    "rack_id": "280",
-    "price_per_gallon": "3.379",
-    "latitude": 41.123445680797,
-    "longitude": -87.877532247759
-  },
-  {
-    "station_id": "67114",
-    "name": "SPEEDWAY #1415",
-    "address": "I-57, EXIT 306 & US-45/US-52",
-    "city": "Kankakee",
-    "state": "IL",
-    "rack_id": "280",
-    "price_per_gallon": "3.339",
-    "latitude": 41.123445680797,
-    "longitude": -87.877532247759
   },
   {
     "station_id": "67141",
@@ -2957,28 +2429,6 @@
     "price_per_gallon": "3.569",
     "latitude": 43.209884283565,
     "longitude": -112.320111042343
-  },
-  {
-    "station_id": "67439",
-    "name": "LOVES TRAVEL STOPS #380",
-    "address": "US-287/SR-114",
-    "city": "Rhome",
-    "state": "TX",
-    "rack_id": "630",
-    "price_per_gallon": "3.089",
-    "latitude": 33.064665051596,
-    "longitude": -97.514036734808
-  },
-  {
-    "station_id": "67439",
-    "name": "LOVES TRAVEL STOP #380",
-    "address": "US-287/SR-114",
-    "city": "Rhome",
-    "state": "TX",
-    "rack_id": "630",
-    "price_per_gallon": "3.161",
-    "latitude": 33.064665051596,
-    "longitude": -97.514036734808
   },
   {
     "station_id": "67614",
@@ -3311,28 +2761,6 @@
     "longitude": -95.799610470191
   },
   {
-    "station_id": "68079",
-    "name": "NORTH FORK TRUCK STOP",
-    "address": "US-12/CR-103",
-    "city": "White Pigeon",
-    "state": "MI",
-    "rack_id": "465",
-    "price_per_gallon": "3.559",
-    "latitude": 41.798255590357,
-    "longitude": -85.642620901616
-  },
-  {
-    "station_id": "68079",
-    "name": "NORTH FORK TRUCK STOP",
-    "address": "US-12/CR-103",
-    "city": "White Pigeon",
-    "state": "MI",
-    "rack_id": "465",
-    "price_per_gallon": "3.599",
-    "latitude": 41.798255590357,
-    "longitude": -85.642620901616
-  },
-  {
     "station_id": "68081",
     "name": "SHELL",
     "address": "SR-308 & SR-654",
@@ -3498,28 +2926,6 @@
     "longitude": -112.230533712763
   },
   {
-    "station_id": "68623",
-    "name": "FLYING J TRAVEL PLAZA #304",
-    "address": "I-469, EXIT 19 & US-30",
-    "city": "New Haven",
-    "state": "IN",
-    "rack_id": "370",
-    "price_per_gallon": "3.859",
-    "latitude": 41.282360006652,
-    "longitude": -86.046989032627
-  },
-  {
-    "station_id": "68623",
-    "name": "FLYING J #304",
-    "address": "I-469, EXIT 19 & US-30",
-    "city": "New Haven",
-    "state": "IN",
-    "rack_id": "370",
-    "price_per_gallon": "3.859",
-    "latitude": 41.282360006652,
-    "longitude": -86.046989032627
-  },
-  {
     "station_id": "68671",
     "name": "CASEYS #2969",
     "address": "US-81 & RD F",
@@ -3551,50 +2957,6 @@
     "price_per_gallon": "3.499",
     "latitude": 30.000288002563,
     "longitude": -91.052571015644
-  },
-  {
-    "station_id": "68701",
-    "name": "SPEEDWAY #1421",
-    "address": "US-45 & CR-74",
-    "city": "Frankfort",
-    "state": "IL",
-    "rack_id": "293",
-    "price_per_gallon": "3.399",
-    "latitude": 42.226094017275,
-    "longitude": -87.974321007203
-  },
-  {
-    "station_id": "68701",
-    "name": "SPEEDWAY #1421",
-    "address": "US-45 & CR-74",
-    "city": "Frankfort",
-    "state": "IL",
-    "rack_id": "293",
-    "price_per_gallon": "3.359",
-    "latitude": 42.226094017275,
-    "longitude": -87.974321007203
-  },
-  {
-    "station_id": "68701",
-    "name": "SPEEDWAY #1421",
-    "address": "US-45 & CR-74",
-    "city": "Frankfort",
-    "state": "IL",
-    "rack_id": "293",
-    "price_per_gallon": "3.299",
-    "latitude": 42.226094017275,
-    "longitude": -87.974321007203
-  },
-  {
-    "station_id": "68701",
-    "name": "SPEEDWAY #1421",
-    "address": "US-45 & CR-74",
-    "city": "Frankfort",
-    "state": "IL",
-    "rack_id": "293",
-    "price_per_gallon": "3.369",
-    "latitude": 42.226094017275,
-    "longitude": -87.974321007203
   },
   {
     "station_id": "68722",
@@ -3729,28 +3091,6 @@
     "longitude": -77.60049705027
   },
   {
-    "station_id": "69057",
-    "name": "MACH ONE FOOD SHOP #18",
-    "address": "US-45/SR-15",
-    "city": "Fairfield",
-    "state": "IL",
-    "rack_id": "340",
-    "price_per_gallon": "3.759",
-    "latitude": 38.379150933956,
-    "longitude": -88.347369395227
-  },
-  {
-    "station_id": "69057",
-    "name": "MACH ONE FOOD SHOP #18",
-    "address": "US-45/SR-15",
-    "city": "Fairfield",
-    "state": "IL",
-    "rack_id": "340",
-    "price_per_gallon": "3.729",
-    "latitude": 38.379150933956,
-    "longitude": -88.347369395227
-  },
-  {
     "station_id": "69085",
     "name": "FATDOGS OGALLALA",
     "address": "US-80, EXIT 126 & US-26/SR-61",
@@ -3782,28 +3122,6 @@
     "price_per_gallon": "4.059",
     "latitude": 31.191725014839,
     "longitude": -101.46733002833
-  },
-  {
-    "station_id": "69153",
-    "name": "Pilot Travel Center #1550",
-    "address": "I-65, EXIT 304 & SR-69/CR-437",
-    "city": "Cullman",
-    "state": "AL",
-    "rack_id": "615",
-    "price_per_gallon": "3.859",
-    "latitude": 34.135960135765,
-    "longitude": -86.852024594868
-  },
-  {
-    "station_id": "69153",
-    "name": "PILOT #1550",
-    "address": "I-65, EXIT 304 & SR-69/CR-437",
-    "city": "Cullman",
-    "state": "AL",
-    "rack_id": "615",
-    "price_per_gallon": "3.859",
-    "latitude": 34.135960135765,
-    "longitude": -86.852024594868
   },
   {
     "station_id": "69162",
@@ -3903,39 +3221,6 @@
     "price_per_gallon": "3.44066666",
     "latitude": 35.140400002954,
     "longitude": -76.842748996366
-  },
-  {
-    "station_id": "69315",
-    "name": "ROAD RANGER #269",
-    "address": "I-70, EXIT 147 & SR-1",
-    "city": "Marshall",
-    "state": "IL",
-    "rack_id": "510",
-    "price_per_gallon": "3.449",
-    "latitude": 39.478665661788,
-    "longitude": -87.681923729713
-  },
-  {
-    "station_id": "69315",
-    "name": "ROAD RANGER #269",
-    "address": "I-70, EXIT 147 & SR-1",
-    "city": "Marshall",
-    "state": "IL",
-    "rack_id": "510",
-    "price_per_gallon": "3.249",
-    "latitude": 39.478665661788,
-    "longitude": -87.681923729713
-  },
-  {
-    "station_id": "69315",
-    "name": "ROAD RANGER #269",
-    "address": "I-70, EXIT 147 & SR-1",
-    "city": "Marshall",
-    "state": "IL",
-    "rack_id": "510",
-    "price_per_gallon": "3.309",
-    "latitude": 39.478665661788,
-    "longitude": -87.681923729713
   },
   {
     "station_id": "69324",
@@ -4114,39 +3399,6 @@
     "longitude": -81.023781237169
   },
   {
-    "station_id": "69686",
-    "name": "CASEYS #3472",
-    "address": "SR-125 & SR-78",
-    "city": "Virginia",
-    "state": "IL",
-    "rack_id": "368",
-    "price_per_gallon": "3.759",
-    "latitude": 39.953428491717,
-    "longitude": -90.20739047391
-  },
-  {
-    "station_id": "69686",
-    "name": "CASEYS #3472",
-    "address": "SR-125 & SR-78",
-    "city": "Virginia",
-    "state": "IL",
-    "rack_id": "368",
-    "price_per_gallon": "3.659",
-    "latitude": 39.953428491717,
-    "longitude": -90.20739047391
-  },
-  {
-    "station_id": "69686",
-    "name": "CASEYS #3472",
-    "address": "SR-125 & SR-78",
-    "city": "Virginia",
-    "state": "IL",
-    "rack_id": "368",
-    "price_per_gallon": "3.799",
-    "latitude": 39.953428491717,
-    "longitude": -90.20739047391
-  },
-  {
     "station_id": "69735",
     "name": "PETRO-CARD 24 #910200",
     "address": "US-65 & BUS US-36",
@@ -4244,61 +3496,6 @@
     "price_per_gallon": "3.49066666",
     "latitude": 36.727371071291,
     "longitude": -90.460149880716
-  },
-  {
-    "station_id": "69921",
-    "name": "LOVES TRAVEL STOP #688",
-    "address": "I-70, EXIT 119 & SR-130",
-    "city": "Greenup",
-    "state": "IL",
-    "rack_id": "510",
-    "price_per_gallon": "3.389",
-    "latitude": 39.194800100216,
-    "longitude": -88.154475159906
-  },
-  {
-    "station_id": "69921",
-    "name": "LOVES TRAVEL STOP #688",
-    "address": "I-70, EXIT 119 & SR-130",
-    "city": "Greenup",
-    "state": "IL",
-    "rack_id": "510",
-    "price_per_gallon": "3.449",
-    "latitude": 39.194800100216,
-    "longitude": -88.154475159906
-  },
-  {
-    "station_id": "69921",
-    "name": "LOVES TRAVEL STOP #688",
-    "address": "I-70, EXIT 119 & SR-130",
-    "city": "Greenup",
-    "state": "IL",
-    "rack_id": "510",
-    "price_per_gallon": "3.489",
-    "latitude": 39.194800100216,
-    "longitude": -88.154475159906
-  },
-  {
-    "station_id": "69921",
-    "name": "LOVES TRAVEL STOP #688",
-    "address": "I-70, EXIT 119 & SR-130",
-    "city": "Greenup",
-    "state": "IL",
-    "rack_id": "510",
-    "price_per_gallon": "3.349",
-    "latitude": 39.194800100216,
-    "longitude": -88.154475159906
-  },
-  {
-    "station_id": "69921",
-    "name": "LOVES TRAVEL STOP #688",
-    "address": "I-70, EXIT 119 & SR-130",
-    "city": "Greenup",
-    "state": "IL",
-    "rack_id": "510",
-    "price_per_gallon": "3.289",
-    "latitude": 39.194800100216,
-    "longitude": -88.154475159906
   },
   {
     "station_id": "69923",
@@ -4576,39 +3773,6 @@
     "longitude": -105.050622241241
   },
   {
-    "station_id": "70283",
-    "name": "SPEEDWAY #3996",
-    "address": "US-12 & SR-120",
-    "city": "Round Lake",
-    "state": "IL",
-    "rack_id": "293",
-    "price_per_gallon": "3.399",
-    "latitude": 42.323004989534,
-    "longitude": -88.164571032543
-  },
-  {
-    "station_id": "70283",
-    "name": "SPEEDWAY #3996",
-    "address": "US-12 & SR-120",
-    "city": "Round Lake",
-    "state": "IL",
-    "rack_id": "293",
-    "price_per_gallon": "3.479",
-    "latitude": 42.323004989534,
-    "longitude": -88.164571032543
-  },
-  {
-    "station_id": "70283",
-    "name": "SPEEDWAY #3996",
-    "address": "US-12 & SR-120",
-    "city": "Round Lake",
-    "state": "IL",
-    "rack_id": "293",
-    "price_per_gallon": "3.449",
-    "latitude": 42.323004989534,
-    "longitude": -88.164571032543
-  },
-  {
     "station_id": "70287",
     "name": "LOVES TRAVEL STOP #710",
     "address": "US-31 & SR 28",
@@ -4774,61 +3938,6 @@
     "longitude": -85.067466383991
   },
   {
-    "station_id": "70539",
-    "name": "PILOT #1174",
-    "address": "I-70/SR-1, EXIT 147",
-    "city": "Marshall",
-    "state": "IL",
-    "rack_id": "510",
-    "price_per_gallon": "3.299",
-    "latitude": 39.477954446534,
-    "longitude": -87.681784171312
-  },
-  {
-    "station_id": "70539",
-    "name": "PILOT TRAVEL CENTER #1174",
-    "address": "I-70/SR-1, EXIT 147",
-    "city": "Marshall",
-    "state": "IL",
-    "rack_id": "510",
-    "price_per_gallon": "3.499",
-    "latitude": 39.477954446534,
-    "longitude": -87.681784171312
-  },
-  {
-    "station_id": "70539",
-    "name": "PILOT TRAVEL CENTER #1174",
-    "address": "I-70/SR-1, EXIT 147",
-    "city": "Marshall",
-    "state": "IL",
-    "rack_id": "510",
-    "price_per_gallon": "3.359",
-    "latitude": 39.477954446534,
-    "longitude": -87.681784171312
-  },
-  {
-    "station_id": "70539",
-    "name": "PILOT #1174",
-    "address": "I-70/SR-1, EXIT 147",
-    "city": "Marshall",
-    "state": "IL",
-    "rack_id": "510",
-    "price_per_gallon": "3.499",
-    "latitude": 39.477954446534,
-    "longitude": -87.681784171312
-  },
-  {
-    "station_id": "70539",
-    "name": "PILOT TRAVEL CENTER #1174",
-    "address": "I-70/SR-1, EXIT 147",
-    "city": "Marshall",
-    "state": "IL",
-    "rack_id": "510",
-    "price_per_gallon": "3.299",
-    "latitude": 39.477954446534,
-    "longitude": -87.681784171312
-  },
-  {
     "station_id": "70540",
     "name": "LOVES TRAVEL STOP #674",
     "address": "US-27 & SR-60",
@@ -4937,39 +4046,6 @@
     "price_per_gallon": "3.54566666",
     "latitude": 42.390902991631,
     "longitude": -91.480803001353
-  },
-  {
-    "station_id": "70764",
-    "name": "CASEYS #3856",
-    "address": "I-51, EXIT 48 & SR-251",
-    "city": "Tonica",
-    "state": "IL",
-    "rack_id": "520",
-    "price_per_gallon": "3.199",
-    "latitude": 41.627949000897,
-    "longitude": -89.129242968979
-  },
-  {
-    "station_id": "70764",
-    "name": "CASEYS #3856",
-    "address": "I-51, EXIT 48 & SR-251",
-    "city": "Tonica",
-    "state": "IL",
-    "rack_id": "520",
-    "price_per_gallon": "3.099",
-    "latitude": 41.627949000897,
-    "longitude": -89.129242968979
-  },
-  {
-    "station_id": "70764",
-    "name": "CASEYS #3856",
-    "address": "I-51, EXIT 48 & SR-251",
-    "city": "Tonica",
-    "state": "IL",
-    "rack_id": "520",
-    "price_per_gallon": "3.069",
-    "latitude": 41.627949000897,
-    "longitude": -89.129242968979
   },
   {
     "station_id": "70780",
@@ -5324,28 +4400,6 @@
     "longitude": -85.238467214913
   },
   {
-    "station_id": "71486",
-    "name": "HUCKS FOOD & FUEL #338",
-    "address": "US-50/US-150 & US-41 BUS",
-    "city": "Vincennes",
-    "state": "IN",
-    "rack_id": "510",
-    "price_per_gallon": "3.959",
-    "latitude": 39.128363020804,
-    "longitude": -87.413704987521
-  },
-  {
-    "station_id": "71486",
-    "name": "HUCKS FOOD & FUEL #338 DBA PILOT DEALER #1294",
-    "address": "US-50/US-150 & US-41 BUS",
-    "city": "Vincennes",
-    "state": "IN",
-    "rack_id": "510",
-    "price_per_gallon": "3.959",
-    "latitude": 39.128363020804,
-    "longitude": -87.413704987521
-  },
-  {
     "station_id": "71495",
     "name": "SPEEDWAY #1212",
     "address": "I-65, EXIT 99 & US-31",
@@ -5377,28 +4431,6 @@
     "price_per_gallon": "3.40566666",
     "latitude": 44.868943029085,
     "longitude": -92.607292932172
-  },
-  {
-    "station_id": "71586",
-    "name": "ALLTOWN FRESH",
-    "address": "US-9 & SR-23",
-    "city": "Livingston",
-    "state": "NY",
-    "rack_id": "12",
-    "price_per_gallon": "3.699",
-    "latitude": 42.208266014965,
-    "longitude": -73.791300016308
-  },
-  {
-    "station_id": "71586",
-    "name": "ALLTOWN FRESH",
-    "address": "US-9 & SR-23",
-    "city": "Livingston",
-    "state": "NY",
-    "rack_id": "12",
-    "price_per_gallon": "3.659",
-    "latitude": 42.208266014965,
-    "longitude": -73.791300016308
   },
   {
     "station_id": "71594",
@@ -5520,39 +4552,6 @@
     "price_per_gallon": "3.374",
     "latitude": 39.936607497049,
     "longitude": -94.841300478047
-  },
-  {
-    "station_id": "71774",
-    "name": "CASEYS #4292",
-    "address": "1020 5TH ST",
-    "city": "Carrollton",
-    "state": "IL",
-    "rack_id": "574",
-    "price_per_gallon": "3.289",
-    "latitude": 39.290721650305,
-    "longitude": -90.407005813303
-  },
-  {
-    "station_id": "71774",
-    "name": "CASEYS #4292",
-    "address": "1020 5TH ST",
-    "city": "Carrollton",
-    "state": "IL",
-    "rack_id": "574",
-    "price_per_gallon": "3.239",
-    "latitude": 39.290721650305,
-    "longitude": -90.407005813303
-  },
-  {
-    "station_id": "71774",
-    "name": "CASEYS #4292",
-    "address": "1020 5TH ST",
-    "city": "Carrollton",
-    "state": "IL",
-    "rack_id": "574",
-    "price_per_gallon": "3.429",
-    "latitude": 39.290721650305,
-    "longitude": -90.407005813303
   },
   {
     "station_id": "71784",
@@ -5907,28 +4906,6 @@
     "longitude": -82.424798024189
   },
   {
-    "station_id": "72293",
-    "name": "SUNSTOP INLAND DBA ONE9 #1402",
-    "address": "I-10 & SR-71",
-    "city": "Marianna",
-    "state": "FL",
-    "rack_id": "20",
-    "price_per_gallon": "3.299",
-    "latitude": 30.946310013949,
-    "longitude": -85.163232019609
-  },
-  {
-    "station_id": "72293",
-    "name": "ONE9 #1402",
-    "address": "I-10 & SR-71",
-    "city": "Marianna",
-    "state": "FL",
-    "rack_id": "20",
-    "price_per_gallon": "3.299",
-    "latitude": 30.946310013949,
-    "longitude": -85.163232019609
-  },
-  {
     "station_id": "72303",
     "name": "TEXACO #378602",
     "address": "I-59 Exit 85 & SR-590",
@@ -5995,28 +4972,6 @@
     "longitude": -87.865580252536
   },
   {
-    "station_id": "72410",
-    "name": "KELLEYS MARKET",
-    "address": "I-90 Exit 15 & US-20 BUS",
-    "city": "Rockford",
-    "state": "IL",
-    "rack_id": "520",
-    "price_per_gallon": "3.119",
-    "latitude": 42.274178978897,
-    "longitude": -88.940815475599
-  },
-  {
-    "station_id": "72410",
-    "name": "KELLEYS MARKET",
-    "address": "I-90 Exit 15 & US-20 BUS",
-    "city": "Rockford",
-    "state": "IL",
-    "rack_id": "520",
-    "price_per_gallon": "2.969",
-    "latitude": 42.274178978897,
-    "longitude": -88.940815475599
-  },
-  {
     "station_id": "72446",
     "name": "SHEETZ #656",
     "address": "US-219 & US-6",
@@ -6081,28 +5036,6 @@
     "price_per_gallon": "2.87233333",
     "latitude": 36.207981098132,
     "longitude": -86.290601755261
-  },
-  {
-    "station_id": "72560",
-    "name": "AMOCO",
-    "address": "US 131 & US 12",
-    "city": "White Pigeon",
-    "state": "MI",
-    "rack_id": "465",
-    "price_per_gallon": "3.559",
-    "latitude": 41.7971110099,
-    "longitude": -85.662511033106
-  },
-  {
-    "station_id": "72560",
-    "name": "AMOCO",
-    "address": "US 131 & US 12",
-    "city": "White Pigeon",
-    "state": "MI",
-    "rack_id": "465",
-    "price_per_gallon": "3.599",
-    "latitude": 41.7971110099,
-    "longitude": -85.662511033106
   },
   {
     "station_id": "72607",
@@ -6213,50 +5146,6 @@
     "price_per_gallon": "3.48233333",
     "latitude": 37.400447982994,
     "longitude": -108.623510969249
-  },
-  {
-    "station_id": "72873",
-    "name": "QUIKTRIP #7206",
-    "address": "I-39 EXIT 15 & US 20",
-    "city": "Rockford",
-    "state": "IL",
-    "rack_id": "520",
-    "price_per_gallon": "3.199",
-    "latitude": 42.274178978897,
-    "longitude": -88.940815475599
-  },
-  {
-    "station_id": "72873",
-    "name": "QUIKTRIP #7206",
-    "address": "I-39 EXIT 15 & US 20",
-    "city": "Rockford",
-    "state": "IL",
-    "rack_id": "520",
-    "price_per_gallon": "3.119",
-    "latitude": 42.274178978897,
-    "longitude": -88.940815475599
-  },
-  {
-    "station_id": "72873",
-    "name": "QUIKTRIP #7206",
-    "address": "I-39 EXIT 15 & US 20",
-    "city": "Rockford",
-    "state": "IL",
-    "rack_id": "520",
-    "price_per_gallon": "2.969",
-    "latitude": 42.274178978897,
-    "longitude": -88.940815475599
-  },
-  {
-    "station_id": "72873",
-    "name": "QUIKTRIP #7206",
-    "address": "I-39 EXIT 15 & US 20",
-    "city": "Rockford",
-    "state": "IL",
-    "rack_id": "520",
-    "price_per_gallon": "3.019",
-    "latitude": 42.274178978897,
-    "longitude": -88.940815475599
   },
   {
     "station_id": "72875",

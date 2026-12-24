@@ -34,5 +34,8 @@ fuel_optimizer/data/fuel_stations_match_report.csv
 fuel_optimizer/data/fuel_stations_unmatched.csv
 fuel_optimizer/data/overture_gas_stations.csv
 fuel_optimizer/data/fuel_stations_unmatched.csv
+fuel_optimizer/data/fuel_stations_duplicate_ids.csv
 
 spotter_fuel_optimizer/scripts/*
+
+audit_duplicates.py
