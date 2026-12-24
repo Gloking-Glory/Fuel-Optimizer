@@ -24,4 +24,18 @@ staticfiles/
 .idea/
 
 fuel_optimizer/data/fuel_stations_unresolved.json
-fuel_optimizer/data/fuel_stations_geocoded.json
+fuel_optimizer/data/fuel_stations_geocoding_checkpoint.json
+fuel_optimizer/data/fuel_stations_geocoding_checkpoint.backup.json
+fuel_optimizer/data/downloaded_stations.json
+
+fuel_optimizer/data/downloaded_stations.csv
+fuel_optimizer/data/fuel_stations_geocoding_report.csv
+fuel_optimizer/data/fuel_stations_match_report.csv
+fuel_optimizer/data/fuel_stations_unmatched.csv
+fuel_optimizer/data/overture_gas_stations.csv
+fuel_optimizer/data/fuel_stations_unmatched.csv
+fuel_optimizer/data/fuel_stations_duplicate_ids.csv
+
+spotter_fuel_optimizer/scripts/*
+
+audit_duplicates.py
